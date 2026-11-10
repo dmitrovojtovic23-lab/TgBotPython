@@ -1,0 +1,16 @@
+[Unit]
+Description=Telegram AI Bot 24/7 Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/telegram_ai_bot
+ExecStart=/opt/telegram_ai_bot/venv/bin/python main.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/opt/telegram_ai_bot/bot.log
+StandardError=append:/opt/telegram_ai_bot/bot.log
+
+[Install]
+WantedBy=multi-user.target

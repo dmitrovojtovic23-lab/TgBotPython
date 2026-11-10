@@ -1,0 +1,14 @@
+# Environment variables
+.env
+.env.local
+
+# Logs and DB
+bot.log
+bot_database.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/

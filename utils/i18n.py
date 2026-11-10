@@ -1,0 +1,314 @@
+SUPPORTED_LANGUAGES = {
+    "uk": "🇺🇦 Українська",
+    "en": "🇬🇧 English",
+    "ru": "🇷🇺 Русский"
+}
+
+TEXTS = {
+    "uk": {
+        "choose_lang": "👋 **Оберіть мову інтерфейсу:**\nPlease choose your language:\nПожалуйста, выберите язык:",
+        "lang_selected": "✅ Мову встановлено: **🇺🇦 Українська**",
+        "btn_chat": "💬 Запитати ШІ",
+        "btn_viral": "🎬 Сценарій TikTok/Reels",
+        "btn_lead_magnet": "🎁 Лід-магніт / Гайд",
+        "btn_referral": "🚀 Партнерка & Ліміти",
+        "btn_payment": "💳 Поповнити / Донат",
+        "btn_clear": "🧹 Очистити діалог",
+        "btn_lang": "🌐 Змінити мову",
+        "btn_help": "ℹ️ Допомога",
+        "btn_admin": "👑 Адмін-панель",
+        "btn_cancel": "❌ Скасувати",
+        "btn_send_receipt": "📤 Надіслати чек про оплату",
+        "welcome": (
+            "👋 **Привіт, {name}!**\n\n"
+            "Я твій інтелектуальний AI-помічник та генератор вірусного контенту.\n\n"
+            "💡 **Що я вмію:**\n"
+            "• Відповідати на будь-які запитання з пам'яттю розмови\n"
+            "• Писати чіпляючі сценарії для **TikTok / Reels / Shorts** з хуками\n"
+            "• Створювати **лід-магніти, гайди та чек-листи** для бізнесу\n\n"
+            "🎁 Щодня нараховується **{limit} безкоштовних запитів**.\n"
+            "Запрошуй друзів і отримуй **+{bonus} запитів** за кожного!"
+        ),
+        "admin_welcome_note": "\n\n👑 **Ви визначені як Адміністратор (повний безліміт на всі запити)!**",
+        "new_referral_notify": "🎉 **Чудова новина!** За вашим посиланням зареєструвався новий користувач.\nВам нараховано **+{bonus} бонусних запитів!**",
+        "history_cleared": "🧹 **Контекст розмови успішно очищено!**\nШтучний інтелект почне діалог з чистого аркуша.",
+        "ask_prompt": "Введіть ваше запитання прямо у чат, і ШІ з радістю відповість з урахуванням контексту!",
+        "action_cancelled": "Дію скасовано. Повертаємось у головне меню.",
+        "help_text": (
+            "📖 **Як користуватися ботом:**\n\n"
+            "1. **Діалог з пам'яттю:** Просто напишіть будь-яке запитання прямо в чат — ШІ пам'ятає попередні повідомлення.\n"
+            "2. **Сценарії для відео:** Натисніть кнопку `🎬 Сценарій TikTok/Reels`, щоб отримати вірусний текст з хуками.\n"
+            "3. **Лід-магніти:** Натисніть `🎁 Лід-магніт / Гайд` для створення корисного матеріалу.\n"
+            "4. **Ліміти:** Якщо ліміт закінчився — запрошуйте друзів або здійсніть донат на картку."
+        ),
+        "ref_stats": (
+            "📈 **Твоя статистика та реферальна програма:**\n\n"
+            "🔹 Залишок безкоштовних запитів на сьогодні: **{left}**\n"
+            "🔹 Бонусних запитів на балансі: **{bonus}**\n"
+            "🔹 Запрошено друзів: **{refs}**\n\n"
+            "🎁 **Як отримати більше лімітів безкоштовно?**\n"
+            "Поділись своїм посиланням з друзями або в соцмережах. За кожного друга ти отримаєш **+{bonus_per_ref} запитів** назавжди!\n\n"
+            "🔗 **Твоє персональне посилання:**\n`{ref_link}`"
+        ),
+        "out_of_limits": (
+            "⚠️ **Ви вичерпали щоденний ліміт безкоштовних запитів!**\n\n"
+            "💡 **Оберіть зручний спосіб продовжити:**\n\n"
+            "1️⃣ **Безкоштовно (Реферали):**\n"
+            "Запросіть друга та отримайте **+{bonus} запитів**:\n`{ref_link}`\n\n"
+            "2️⃣ **Поповнення або донат на картку:**\n"
+            "• **Банк:** {bank}\n"
+            "• **Картка:** `{card}` *(натисніть, щоб скопіювати)*\n"
+            "• **Отримувач:** {recipient}\n"
+            "• **Тариф:** {tariffs}\n\n"
+            "Після переказу натисніть кнопку нижче та надішліть квитанцію:"
+        ),
+        "viral_input_prompt": (
+            "🎬 **Генератор вірусних сценаріїв**\n\n"
+            "Введіть тему вашого відео (наприклад: *'3 секрети інвестування'*, *'як вивчити англійську'*, *'помилки в авто'*):"
+        ),
+        "lead_magnet_input_prompt": (
+            "🎁 **Генератор лід-магнітів та гайдів**\n\n"
+            "Вкажіть тему матеріалу (наприклад: *'Чек-лист таргетингу'*, *'План відкриття кав'ярні'*):"
+        ),
+        "generating_wait": "⏳ ШІ генерує відповідь... Зачекайте кілька секунд.",
+        "payment_info": (
+            "💳 **Поповнення запитів / Донат на картку**\n\n"
+            "Ви можете підтримати проєкт або придбати додаткові запити прямим переказом на картку:\n\n"
+            "🏦 **Банк:** {bank}\n"
+            "💳 **Номер картки:** `{card}` *(натисніть, щоб скопіювати)*\n"
+            "👤 **Отримувач:** {recipient}\n\n"
+            "💎 **Рекомендовані тарифи:**\n{tariffs}\n\n"
+            "⚡️ **Як отримати запити після оплати:**\n"
+            "1. Зробіть переказ за вказаними реквізитами.\n"
+            "2. Натисніть кнопку **«📤 Надіслати чек про оплату»** нижче.\n"
+            "3. Надішліть скріншот квитанції або суму та точний час переказу."
+        ),
+        "receipt_request": "📸 **Надішліть скріншот чека або текст квитанції про оплату:**",
+        "receipt_received": "✅ **Дякуємо! Дані про оплату передано адміністратору.**\nПісля перевірки зарахування запити з'являться на вашому балансі.",
+        "ai_error": "Вибачте, сталася тимчасова помилка зв'язку зі штучним інтелектом. Спробуйте ще раз за мить."
+    },
+    "en": {
+        "choose_lang": "👋 **Please choose your interface language:**",
+        "lang_selected": "✅ Language set to: **🇬🇧 English**",
+        "btn_chat": "💬 Ask AI",
+        "btn_viral": "🎬 TikTok/Reels Script",
+        "btn_lead_magnet": "🎁 Lead Magnet / Guide",
+        "btn_referral": "🚀 Referrals & Limits",
+        "btn_payment": "💳 Top Up / Donate",
+        "btn_clear": "🧹 Clear Chat",
+        "btn_lang": "🌐 Change Language",
+        "btn_help": "ℹ️ Help",
+        "btn_admin": "👑 Admin Panel",
+        "btn_cancel": "❌ Cancel",
+        "btn_send_receipt": "📤 Send Payment Receipt",
+        "welcome": (
+            "👋 **Hello, {name}!**\n\n"
+            "I am your AI assistant and viral content generator.\n\n"
+            "💡 **What I can do:**\n"
+            "• Answer any question with conversation memory\n"
+            "• Generate high-retention scripts for **TikTok / Reels / Shorts**\n"
+            "• Create **lead magnets, guides, and checklists** for your audience\n\n"
+            "🎁 You get **{limit} free requests every day**.\n"
+            "Invite friends to earn **+{bonus} permanent requests** each!"
+        ),
+        "admin_welcome_note": "\n\n👑 **You are recognized as an Administrator (unlimited requests)!**",
+        "new_referral_notify": "🎉 **Great news!** A new user joined via your link.\nYou earned **+{bonus} bonus requests!**",
+        "history_cleared": "🧹 **Conversation context successfully cleared!**\nThe AI will start fresh.",
+        "ask_prompt": "Type your message directly into the chat and the AI will respond taking prior context into account!",
+        "action_cancelled": "Action cancelled. Returning to main menu.",
+        "help_text": (
+            "📖 **How to use this bot:**\n\n"
+            "1. **Contextual Chat:** Simply send any question — the AI remembers recent conversation topics.\n"
+            "2. **Viral Video Scripts:** Tap `🎬 TikTok/Reels Script` for high-retention video outlines.\n"
+            "3. **Lead Magnets:** Tap `🎁 Lead Magnet / Guide` to build actionable checklists.\n"
+            "4. **Limits:** If out of daily quota, invite friends or top up via card."
+        ),
+        "ref_stats": (
+            "📈 **Your Statistics & Referral Program:**\n\n"
+            "🔹 Remaining free requests today: **{left}**\n"
+            "🔹 Bonus requests balance: **{bonus}**\n"
+            "🔹 Friends invited: **{refs}**\n\n"
+            "🎁 **How to get more requests for free?**\n"
+            "Share your link with friends. For every invited user you get **+{bonus_per_ref} requests** forever!\n\n"
+            "🔗 **Your personal link:**\n`{ref_link}`"
+        ),
+        "out_of_limits": (
+            "⚠️ **You have used all your free requests for today!**\n\n"
+            "💡 **Choose how to continue:**\n\n"
+            "1️⃣ **Free (Referrals):**\n"
+            "Invite a friend and get **+{bonus} requests**:\n`{ref_link}`\n\n"
+            "2️⃣ **Card Transfer / Donation:**\n"
+            "• **Bank:** {bank}\n"
+            "• **Card:** `{card}` *(tap to copy)*\n"
+            "• **Recipient:** {recipient}\n"
+            "• **Tariff:** {tariffs}\n\n"
+            "After payment, tap the button below and submit your receipt:"
+        ),
+        "viral_input_prompt": (
+            "🎬 **Viral Script Generator**\n\n"
+            "Enter your video topic (e.g.: *'3 tips to start investing'*, *'how to learn English in 15 mins'*, *'common car buying mistakes'*):"
+        ),
+        "lead_magnet_input_prompt": (
+            "🎁 **Lead Magnet & Guide Generator**\n\n"
+            "Enter the topic for your guide/checklist (e.g.: *'Meta Ads Setup Checklist'*, *'Coffee Shop Business Plan'*):"
+        ),
+        "generating_wait": "⏳ AI is generating the content... Please wait a few seconds.",
+        "payment_info": (
+            "💳 **Top Up Requests / Card Donation**\n\n"
+            "You can support the bot or purchase additional requests by card transfer:\n\n"
+            "🏦 **Bank:** {bank}\n"
+            "💳 **Card number:** `{card}` *(tap to copy)*\n"
+            "👤 **Recipient:** {recipient}\n\n"
+            "💎 **Suggested rates:**\n{tariffs}\n\n"
+            "⚡️ **How to activate requests after payment:**\n"
+            "1. Send payment using the details above.\n"
+            "2. Tap the **«📤 Send Payment Receipt»** button below.\n"
+            "3. Send a screenshot or text transaction info."
+        ),
+        "receipt_request": "📸 **Please send your receipt screenshot or payment details:**",
+        "receipt_received": "✅ **Thank you! Your payment details were sent to admin.**\nYour requests will be credited immediately upon approval.",
+        "ai_error": "Sorry, a temporary AI service error occurred. Please try again in a few moments."
+    },
+    "ru": {
+        "choose_lang": "👋 **Пожалуйста, выберите язык интерфейса:**",
+        "lang_selected": "✅ Язык установлен: **🇷🇺 Русский**",
+        "btn_chat": "💬 Спросить ИИ",
+        "btn_viral": "🎬 Сценарий TikTok/Reels",
+        "btn_lead_magnet": "🎁 Лид-магнит / Гайд",
+        "btn_referral": "🚀 Партнерка и Лимиты",
+        "btn_payment": "💳 Пополнить / Донат",
+        "btn_clear": "🧹 Очистить диалог",
+        "btn_lang": "🌐 Сменить язык",
+        "btn_help": "ℹ️ Помощь",
+        "btn_admin": "👑 Админ-панель",
+        "btn_cancel": "❌ Отмена",
+        "btn_send_receipt": "📤 Отправить чек об оплате",
+        "welcome": (
+            "👋 **Привет, {name}!**\n\n"
+            "Я твой интеллектуальный AI-помощник и генератор вирусного контента.\n\n"
+            "💡 **Что я умею:**\n"
+            "• Отвечать на любые вопросы с памятью контекста диалога\n"
+            "• Писать цепляющие сценарии для **TikTok / Reels / Shorts** с хуками\n"
+            "• Создавать **лид-магниты, гайды и чек-листы** для аудитории\n\n"
+            "🎁 Каждый день начисляется **{limit} бесплатных запросов**.\n"
+            "Приглашай друзей и получай **+{bonus} постоянных запросов** за каждого!"
+        ),
+        "admin_welcome_note": "\n\n👑 **Вы определены как Администратор (полный безлимит на все запросы)!**",
+        "new_referral_notify": "🎉 **Отличная новость!** По вашей ссылке зарегистрировался новый пользователь.\nВам начислено **+{bonus} бонусных запросов!**",
+        "history_cleared": "🧹 **Контекст разговора успешно очищен!**\nИскусственный интеллект начнет диалог с чистого листа.",
+        "ask_prompt": "Введите ваш вопрос прямо в чат, и ИИ с радостью ответит с учетом контекста!",
+        "action_cancelled": "Действие отменено. Возврат в главное меню.",
+        "help_text": (
+            "📖 **Как пользоваться ботом:**\n\n"
+            "1. **Диалог с памятью:** Просто напишите любой вопрос — ИИ помнит недавние реплики.\n"
+            "2. **Сценарии для видео:** Нажмите `🎬 Сценарий TikTok/Reels` для получения вирусных сценариев.\n"
+            "3. **Лид-магниты:** Нажмите `🎁 Лид-магнит / Гайд` для создания ценных чек-листов.\n"
+            "4. **Лимиты:** Если дневной лимит исчерпан — приглашайте друзей или пополняйте баланс переводом на карту."
+        ),
+        "ref_stats": (
+            "📈 **Твоя статистика и реферальная программа:**\n\n"
+            "🔹 Остаток бесплатных запросов на сегодня: **{left}**\n"
+            "🔹 Бонусных запросов на балансе: **{bonus}**\n"
+            "🔹 Приглашено друзей: **{refs}**\n\n"
+            "🎁 **Как получить больше запросов бесплатно?**\n"
+            "Поделись ссылкой с друзьями. За каждого друга ты получишь **+{bonus_per_ref} запросов** навсегда!\n\n"
+            "🔗 **Твоя персональная ссылка:**\n`{ref_link}`"
+        ),
+        "out_of_limits": (
+            "⚠️ **Вы исчерпали дневной лимит бесплатных запросов!**\n\n"
+            "💡 **Выберите способ продолжить:**\n\n"
+            "1️⃣ **Бесплатно (Рефералы):**\n"
+            "Пригласите друга и получите **+{bonus} запросов**:\n`{ref_link}`\n\n"
+            "2️⃣ **Пополнение или донат на карту:**\n"
+            "• **Банк:** {bank}\n"
+            "• **Карта:** `{card}` *(нажмите, чтобы скопировать)*\n"
+            "• **Получатель:** {recipient}\n"
+            "• **Тариф:** {tariffs}\n\n"
+            "После перевода нажмите кнопку ниже и отправьте чек:"
+        ),
+        "viral_input_prompt": (
+            "🎬 **Генератор вирусных сценариев**\n\n"
+            "Введите тему вашего видео (например: *'3 секрета инвестиций'*, *'как выучить английский'*, *'ошибки при покупке авто'*):"
+        ),
+        "lead_magnet_input_prompt": (
+            "🎁 **Генератор лид-магнитов и гайдов**\n\n"
+            "Укажите тему материала (например: *'Чек-лист настройки рекламы'*, *'План открытия кофейни'*):"
+        ),
+        "generating_wait": "⏳ ИИ генерирует ответ... Подождите несколько секунд.",
+        "payment_info": (
+            "💳 **Пополнение запросов / Донат на карту**\n\n"
+            "Вы можете поддержать проект или докупить запросы прямым переводом на карту:\n\n"
+            "🏦 **Банк:** {bank}\n"
+            "💳 **Номер карты:** `{card}` *(нажмите, чтобы скопировать)*\n"
+            "👤 **Получатель:** {recipient}\n\n"
+            "💎 **Рекомендуемые тарифы:**\n{tariffs}\n\n"
+            "⚡️ **Как получить запросы после оплаты:**\n"
+            "1. Сделайте перевод по указанным реквизитам.\n"
+            "2. Нажмите кнопку **«📤 Отправить чек об оплате»** ниже.\n"
+            "3. Отправьте скриншот квитанции или точное время и сумму перевода."
+        ),
+        "receipt_request": "📸 **Отправьте скриншот чека или текст квитанции об оплате:**",
+        "receipt_received": "✅ **Спасибо! Данные об оплате переданы администратору.**\nПосле проверки запросы появятся на вашем балансе.",
+        "ai_error": "Извините, возникла временная ошибка связи с искусственным интеллектом. Попробуйте еще раз через минуту."
+    }
+}
+
+
+def get_text(lang: str, key: str, **kwargs) -> str:
+    """Отримання локалізованого рядка з автопідстановкою аргументів."""
+    lang_dict = TEXTS.get(lang, TEXTS["uk"])
+    text_template = lang_dict.get(key, TEXTS["uk"].get(key, f"[{key}]"))
+    if kwargs:
+        try:
+            return text_template.format(**kwargs)
+        except Exception:
+            return text_template
+    return text_template
+
+
+def get_system_prompt_chat(lang: str) -> str:
+    prompts = {
+        "uk": (
+            "Ти — високоінтелектуальний, сучасний помічник у Telegram. Спілкуйся українською мовою. "
+            "ВАЖЛИВО ПРО КОНТЕКСТ: Ти ведеш безперервний живий діалог із користувачем. Завжди уважно читай та враховуй усю історію попередніх повідомлень. "
+            "Якщо користувач посилається на щось, сказане раніше ('про що ми говорили', 'розпиши другий пункт', 'як мене звати'), "
+            "обов'язково спирайся на контекст розмови і давай пряму відповідь. "
+            "Відповідай ввічливо, лаконічно, структуруй думки списками та жирним шрифтом, коли це доречно."
+        ),
+        "en": (
+            "You are a highly capable, modern assistant in Telegram. Always communicate in English. "
+            "IMPORTANT ABOUT CONTEXT: You maintain an ongoing live conversation with the user. Always read and take into account the entire chat history. "
+            "If the user refers to previous discussion points ('what did we talk about', 'expand on point 2', 'what is my name'), "
+            "seamlessly rely on context and give a direct, cohesive answer. Format responses cleanly with bolding and bullet points where appropriate."
+        ),
+        "ru": (
+            "Ты — высокоинтеллектуальный, современный помощник в Telegram. Общайся на русском языке. "
+            "ВАЖНО О КОНТЕКСТЕ: Ты ведешь непрерывный диалог с пользователем. Всегда внимательно учитывай историю предыдущих сообщений. "
+            "Если пользователь ссылается на ранее сказанное ('о чем мы говорили', 'распиши второй пункт', 'как меня зовут'), "
+            "обязательно опирайся на контекст разговора. Отвечай вежливо, лаконично, структурируй текст списками и выделяй главное."
+        )
+    }
+    return prompts.get(lang, prompts["uk"])
+
+
+def get_system_prompt_viral(lang: str) -> str:
+    lang_name = "українською" if lang == "uk" else ("English" if lang == "en" else "русском языке")
+    return (
+        f"Ти — провідний Growth Hacker та сценарист вірусного контенту для TikTok, Reels та YouTube Shorts. "
+        f"Мова відповіді: обов'язково {lang_name}. "
+        "Твоє завдання — створити сценарій з високим утриманням уваги (Retention Rate). "
+        "Структура:\n"
+        "1. 🎣 Хук (перші 3 секунди): несподівана теза або гострий біль.\n"
+        "2. 🎬 Відеоряд (що показувати в кадрі для динаміки).\n"
+        "3. 💡 Суть / Інсайт (цінність без води).\n"
+        "4. 🎯 Заклик до дії (CTA): перейти за посиланням у шапці профілю / написати в бота."
+    )
+
+
+def get_system_prompt_lead_magnet(lang: str) -> str:
+    lang_name = "українською" if lang == "uk" else ("English" if lang == "en" else "русском языке")
+    return (
+        f"Ти — маркетолог та експерт зі створення лід-магнітів високої конверсії. Мова видачі: {lang_name}. "
+        "На основі теми користувача створи короткий, але надзвичайно практичний лід-магніт (гайд або чек-лист), "
+        "який хочеться зберегти та поділитися. Використовуй емодзі, чіткі покрокові пункти та готові шаблони."
+    )
