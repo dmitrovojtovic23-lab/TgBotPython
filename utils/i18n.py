@@ -9,6 +9,7 @@ TEXTS = {
         "choose_lang": "👋 **Оберіть мову інтерфейсу:**\nPlease choose your language:\nПожалуйста, выберите язык:",
         "lang_selected": "✅ Мову встановлено: **🇺🇦 Українська**",
         "btn_chat": "💬 Запитати ШІ",
+        "btn_image": "🎨 Генерація фото",
         "btn_viral": "🎬 Сценарій TikTok/Reels",
         "btn_lead_magnet": "🎁 Лід-магніт / Гайд",
         "btn_referral": "🚀 Партнерка & Ліміти",
@@ -85,12 +86,17 @@ TEXTS = {
         ),
         "receipt_request": "📸 **Надішліть скріншот чека або текст квитанції про оплату:**",
         "receipt_received": "✅ **Дякуємо! Дані про оплату передано адміністратору.**\nПісля перевірки зарахування запити з'являться на вашому балансі.",
+        "image_prompt_request": "🎨 **Генератор зображень ШІ (модель FLUX)**\n\nОпишіть, що саме ви хочете побачити на фото (наприклад: *'футуристичний Київ 2050 року'*, *'кіт-самурай з мечем'*, *'затишна кав'ярня під час дощу'*):",
+        "image_generating": "🎨 **Малюю зображення за допомогою моделі FLUX...** Зачекайте 5-15 секунд.",
+        "image_caption": "✨ **Згенеровано за запитом:**\n*{prompt}*",
+        "image_error": "Не вдалося створити фото. Спробуйте інший опис або повторіть за мить.",
         "ai_error": "Вибачте, сталася тимчасова помилка зв'язку зі штучним інтелектом. Спробуйте ще раз за мить."
     },
     "en": {
         "choose_lang": "👋 **Please choose your interface language:**",
         "lang_selected": "✅ Language set to: **🇬🇧 English**",
         "btn_chat": "💬 Ask AI",
+        "btn_image": "🎨 Generate Image",
         "btn_viral": "🎬 TikTok/Reels Script",
         "btn_lead_magnet": "🎁 Lead Magnet / Guide",
         "btn_referral": "🚀 Referrals & Limits",
@@ -167,12 +173,17 @@ TEXTS = {
         ),
         "receipt_request": "📸 **Please send your receipt screenshot or payment details:**",
         "receipt_received": "✅ **Thank you! Your payment details were sent to admin.**\nYour requests will be credited immediately upon approval.",
+        "image_prompt_request": "🎨 **AI Image Generator (FLUX model)**\n\nDescribe what you want to see (e.g.: *'futuristic Kyiv 2050'*, *'samurai cat with sword'*, *'cozy café in rain'*):",
+        "image_generating": "🎨 **Generating image with FLUX model...** Please wait 5-15 seconds.",
+        "image_caption": "✨ **Generated for prompt:**\n*{prompt}*",
+        "image_error": "Failed to generate image. Try a different description or try again in a moment.",
         "ai_error": "Sorry, a temporary AI service error occurred. Please try again in a few moments."
     },
     "ru": {
         "choose_lang": "👋 **Пожалуйста, выберите язык интерфейса:**",
         "lang_selected": "✅ Язык установлен: **🇷🇺 Русский**",
         "btn_chat": "💬 Спросить ИИ",
+        "btn_image": "🎨 Генерация фото",
         "btn_viral": "🎬 Сценарий TikTok/Reels",
         "btn_lead_magnet": "🎁 Лид-магнит / Гайд",
         "btn_referral": "🚀 Партнерка и Лимиты",
@@ -249,6 +260,10 @@ TEXTS = {
         ),
         "receipt_request": "📸 **Отправьте скриншот чека или текст квитанции об оплате:**",
         "receipt_received": "✅ **Спасибо! Данные об оплате переданы администратору.**\nПосле проверки запросы появятся на вашем балансе.",
+        "image_prompt_request": "🎨 **Генератор изображений ИИ (модель FLUX)**\n\nОпишите, что вы хотите увидеть на фото (например: *'футуристический Киев 2050'*, *'кот-самурай с мечом'*, *'уютное кафе под дождём'*):",
+        "image_generating": "🎨 **Создаю изображение с помощью модели FLUX...** Подождите 5-15 секунд.",
+        "image_caption": "✨ **Создано по запросу:**\n*{prompt}*",
+        "image_error": "Не удалось создать фото. Попробуйте другое описание или повторите через мгновение.",
         "ai_error": "Извините, возникла временная ошибка связи с искусственным интеллектом. Попробуйте еще раз через минуту."
     }
 }

@@ -7,7 +7,7 @@ from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
 from config.settings import config
 from database.db import init_db
-from handlers import common_router, content_router, admin_router, payment_router
+from handlers import common_router, content_router, admin_router, payment_router, image_router
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -37,6 +37,7 @@ async def main():
 
     # Підключення роутерів (admin, payment та content реєструємо першими)
     dp.include_router(admin_router)
+    dp.include_router(image_router)   # Генерація зображень
     dp.include_router(payment_router)
     dp.include_router(content_router)
     dp.include_router(common_router)
