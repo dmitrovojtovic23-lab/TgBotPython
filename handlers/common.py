@@ -143,7 +143,27 @@ async def cmd_ask_prompt(message: types.Message):
     await message.answer(get_text(lang, "ask_prompt"))
 
 
-@router.message(F.text & ~F.text.startswith("/"))
+
+# Всі тексти кнопок меню — щоб catch-all не перехоплював їх
+_MENU_BUTTONS = [
+    # uk
+    "💬 Запитати ШІ", "🎨 Генерація фото", "🎬 Сценарій TikTok/Reels",
+    "🎁 Лід-магніт / Гайд", "🚀 Партнерка & Ліміти", "💳 Поповнити / Донат",
+    "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога", "👑 Адмін-панель",
+    "❌ Скасувати",
+    # en
+    "💬 Ask AI", "🎨 Generate Image", "🎬 TikTok/Reels Script",
+    "🎁 Lead Magnet / Guide", "🚀 Referrals & Limits", "💳 Top Up / Donate",
+    "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help", "👑 Admin Panel",
+    "❌ Cancel",
+    # ru
+    "💬 Спросить ИИ", "🎨 Генерация фото", "🎬 Сценарий TikTok/Reels",
+    "🎁 Лид-магнит / Гайд", "🚀 Партнерка и Лимиты", "💳 Пополнить / Донат",
+    "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь", "👑 Админ-панель",
+    "❌ Отмена",
+]
+
+@router.message(F.text & ~F.text.startswith("/") & ~F.text.in_(_MENU_BUTTONS))
 async def handle_chat_message(message: types.Message):
     """Обробник звичайних текстових запитів до ШІ."""
     user_id = message.from_user.id
