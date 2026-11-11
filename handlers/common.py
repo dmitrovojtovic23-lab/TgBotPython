@@ -165,20 +165,20 @@ async def cmd_ask_prompt(message: types.Message):
 # Всі тексти кнопок меню — щоб catch-all не перехоплював їх
 _MENU_BUTTONS = [
     # uk
-    "💬 Запитати ШІ", "🎨 Генерація фото", "🎬 Сценарій TikTok/Reels",
-    "🎁 Лід-магніт / Гайд", "🚀 Партнерка & Ліміти", "💳 Поповнити / Донат",
-    "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога", "👨‍💻 Про бота",
-    "👑 Адмін-панель", "❌ Скасувати",
+    "💬 Запитати ШІ", "🎨 Генерація фото", "🚩 Детектив листувань & Red Flags",
+    "🎬 Сценарій TikTok/Reels", "🎁 Лід-магніт / Гайд", "🚀 Партнерка & Ліміти",
+    "💳 Поповнити / Донат", "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога",
+    "👨‍💻 Про бота", "👑 Адмін-панель", "❌ Скасувати",
     # en
-    "💬 Ask AI", "🎨 Generate Image", "🎬 TikTok/Reels Script",
-    "🎁 Lead Magnet / Guide", "🚀 Referrals & Limits", "💳 Top Up / Donate",
-    "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help", "👨‍💻 About Bot",
-    "👑 Admin Panel", "❌ Cancel",
+    "💬 Ask AI", "🎨 Generate Image", "🚩 Message Detective & Red Flags",
+    "🎬 TikTok/Reels Script", "🎁 Lead Magnet / Guide", "🚀 Referrals & Limits",
+    "💳 Top Up / Donate", "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help",
+    "👨‍💻 About Bot", "👑 Admin Panel", "❌ Cancel",
     # ru
-    "💬 Спросить ИИ", "🎨 Генерация фото", "🎬 Сценарий TikTok/Reels",
-    "🎁 Лид-магнит / Гайд", "🚀 Партнерка и Лимиты", "💳 Пополнить / Донат",
-    "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь", "👨‍💻 О боте",
-    "👑 Админ-панель", "❌ Отмена",
+    "💬 Спросить ИИ", "🎨 Генерация фото", "🚩 Детектив переписок & Red Flags",
+    "🎬 Сценарий TikTok/Reels", "🎁 Лид-магнит / Гайд", "🚀 Партнерка и Лимиты",
+    "💳 Пополнить / Донат", "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь",
+    "👨‍💻 О боте", "👑 Админ-панель", "❌ Отмена",
 ]
 
 @router.message(F.text & ~F.text.startswith("/") & ~F.text.in_(_MENU_BUTTONS))

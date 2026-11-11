@@ -7,7 +7,8 @@ from utils.i18n import (
     get_text,
     get_system_prompt_chat,
     get_system_prompt_viral,
-    get_system_prompt_lead_magnet
+    get_system_prompt_lead_magnet,
+    get_system_prompt_radar
 )
 
 logger = logging.getLogger(__name__)
@@ -133,4 +134,24 @@ async def generate_lead_magnet(topic: str, user_id: int = None, lang: str = "uk"
         return lead_magnet
     except Exception as e:
         logger.error(f"Помилка генерації лід-магніту: {e}")
+        return get_text(lang, "ai_error")
+
+
+async def analyze_red_flags(text_to_analyze: str, user_id: int = None, lang: str = "uk") -> str:
+    """Психологічний аналіз листування на маніпуляції та Red Flags."""
+    try:
+        system_prompt = get_system_prompt_radar(lang)
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Аналізуй це повідомлення:\n\"\"\"\n{text_to_analyze}\n\"\"\""},
+        ]
+        analysis = await execute_ai_with_failover(messages, temperature=0.7, max_tokens=1500)
+
+        if user_id:
+            await add_chat_history(user_id, "user", f"[Red Flag Radar]: {text_to_analyze[:100]}")
+            await add_chat_history(user_id, "assistant", analysis)
+
+        return analysis
+    except Exception as e:
+        logger.error(f"Помилка аналізу Red Flags: {e}")
         return get_text(lang, "ai_error")
