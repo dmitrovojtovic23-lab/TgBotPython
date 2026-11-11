@@ -1,3 +1,4 @@
+import urllib.parse
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from utils.i18n import get_text, SUPPORTED_LANGUAGES
 
@@ -33,6 +34,28 @@ def admin_approval_inline(user_id: int) -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="❌ Відхилити", callback_data=f"pay_reject_{user_id}")
+            ]
+        ]
+    )
+
+
+def about_inline_keyboard(lang: str = "uk", bot_username: str = "") -> InlineKeyboardMarkup:
+    """Інлайн-кнопки для розділу 'Про бота'."""
+    share_text = get_text(lang, "share_text")
+    share_url = (
+        f"https://t.me/share/url?url=https://t.me/{bot_username}&text={urllib.parse.quote(share_text)}"
+        if bot_username
+        else "https://t.me"
+    )
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=get_text(lang, "btn_contact_dev"), url="https://t.me/dimqqka"),
+                InlineKeyboardButton(text=get_text(lang, "btn_contact_co_dev"), url="https://t.me/arsenq0")
+            ],
+            [
+                InlineKeyboardButton(text=get_text(lang, "btn_share_bot"), url=share_url)
             ]
         ]
     )

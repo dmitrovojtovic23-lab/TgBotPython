@@ -17,9 +17,14 @@ TEXTS = {
         "btn_clear": "🧹 Очистити діалог",
         "btn_lang": "🌐 Змінити мову",
         "btn_help": "ℹ️ Допомога",
+        "btn_about": "👨‍💻 Про бота",
         "btn_admin": "👑 Адмін-панель",
         "btn_cancel": "❌ Скасувати",
         "btn_send_receipt": "📤 Надіслати чек про оплату",
+        "btn_contact_dev": "👨‍💻 Написати розробнику",
+        "btn_contact_co_dev": "🤝 Співрозробник",
+        "btn_share_bot": "🚀 Поділитися ботом",
+        "share_text": "Спробуй цього крутого AI-бота з пам'яттю діалогу та генерацією фото: ",
         "welcome": (
             "👋 **Привіт, {name}!**\n\n"
             "Я твій інтелектуальний AI-помічник та генератор вірусного контенту.\n\n"
@@ -90,6 +95,24 @@ TEXTS = {
         "image_generating": "🎨 **Малюю зображення за допомогою моделі FLUX...** Зачекайте 5-15 секунд.",
         "image_caption": "✨ **Згенеровано за запитом:**\n*{prompt}*",
         "image_error": "Не вдалося створити фото. Спробуйте інший опис або повторіть за мить.",
+        "about_text": (
+            "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🤖 **Про проєкт:**\n"
+            "Сучасний мультимодальний AI-асистент на базі штучного інтелекту найновішого покоління. "
+            "Працює 24/7 у хмарі, забезпечуючи максимальну швидкість та надійність без збоїв.\n\n"
+            "💡 **Ключові можливості:**\n"
+            "• 💬 **AI-Чат:** Безперервний діалог з контекстною пам'яттю (Groq Cascade: GPT-OSS & Qwen)\n"
+            "• 🎨 **Генератор фото:** HD-зображення без водяних знаків (модель FLUX)\n"
+            "• 🎬 **Вірусні сценарії:** TikTok / Reels / Shorts з високим Retention\n"
+            "• 🎁 **Лід-магніти:** Готові чек-листи, гайди та контент для соцмереж\n"
+            "• 🚀 **Партнерка:** Безкоштовні бонуси за запрошених друзів\n\n"
+            "👨‍💻 **Команда розробки:**\n"
+            "• **Lead Developer / Автор:** [Дмитро](https://t.me/dimqqka) (@dimqqka)\n"
+            "• **Co-Developer & QA:** [Арсен](https://t.me/arsenq0) (@arsenq0)\n"
+            "• **Технології:** Python 3.13 • aiogram 3.x • SQLite • Docker • Cloud 24/7\n\n"
+            "✨ *Дякуємо, що користуєтесь нашим ботом!*"
+        ),
         "ai_error": "Вибачте, сталася тимчасова помилка зв'язку зі штучним інтелектом. Спробуйте ще раз за мить."
     },
     "en": {
@@ -104,9 +127,14 @@ TEXTS = {
         "btn_clear": "🧹 Clear Chat",
         "btn_lang": "🌐 Change Language",
         "btn_help": "ℹ️ Help",
+        "btn_about": "👨‍💻 About Bot",
         "btn_admin": "👑 Admin Panel",
         "btn_cancel": "❌ Cancel",
         "btn_send_receipt": "📤 Send Payment Receipt",
+        "btn_contact_dev": "👨‍💻 Lead Developer",
+        "btn_contact_co_dev": "🤝 Co-Developer",
+        "btn_share_bot": "🚀 Share Bot",
+        "share_text": "Check out this powerful AI Assistant with memory and image generation: ",
         "welcome": (
             "👋 **Hello, {name}!**\n\n"
             "I am your AI assistant and viral content generator.\n\n"
@@ -177,6 +205,24 @@ TEXTS = {
         "image_generating": "🎨 **Generating image with FLUX model...** Please wait 5-15 seconds.",
         "image_caption": "✨ **Generated for prompt:**\n*{prompt}*",
         "image_error": "Failed to generate image. Try a different description or try again in a moment.",
+        "about_text": (
+            "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🤖 **About Project:**\n"
+            "Cutting-edge multimodal AI assistant powered by state-of-the-art neural models. "
+            "Deployed 24/7 in cloud infrastructure for blazingly fast and reliable performance.\n\n"
+            "💡 **Core Features:**\n"
+            "• 💬 **Contextual Chat:** Long-term conversation memory (Groq Cascade: GPT-OSS & Qwen)\n"
+            "• 🎨 **Image Studio:** Clean HD image generation without watermarks (FLUX model)\n"
+            "• 🎬 **Viral Content:** High-retention hooks & scripts for TikTok, Reels & Shorts\n"
+            "• 🎁 **Lead Magnets:** Instant checklists, guides & high-converting lead magnets\n"
+            "• 🚀 **Referrals:** Generous free bonuses for inviting your friends\n\n"
+            "👨‍💻 **Development Team:**\n"
+            "• **Lead Developer:** [Dmytro](https://t.me/dimqqka) (@dimqqka)\n"
+            "• **Co-Developer & QA:** [Arsen](https://t.me/arsenq0) (@arsenq0)\n"
+            "• **Tech Stack:** Python 3.13 • aiogram 3.x • SQLite • Docker • 24/7 Cloud\n\n"
+            "✨ *Thank you for using our bot! Crafted with passion for AI.*"
+        ),
         "ai_error": "Sorry, a temporary AI service error occurred. Please try again in a few moments."
     },
     "ru": {
@@ -191,9 +237,14 @@ TEXTS = {
         "btn_clear": "🧹 Очистить диалог",
         "btn_lang": "🌐 Сменить язык",
         "btn_help": "ℹ️ Помощь",
+        "btn_about": "👨‍💻 О боте",
         "btn_admin": "👑 Админ-панель",
         "btn_cancel": "❌ Отмена",
         "btn_send_receipt": "📤 Отправить чек об оплате",
+        "btn_contact_dev": "👨‍💻 Написать разработчику",
+        "btn_contact_co_dev": "🤝 Соразработчик",
+        "btn_share_bot": "🚀 Поделиться ботом",
+        "share_text": "Попробуй этого крутого AI-бота с памятью диалога и генерацией фото: ",
         "welcome": (
             "👋 **Привет, {name}!**\n\n"
             "Я твой интеллектуальный AI-помощник и генератор вирусного контента.\n\n"
@@ -264,6 +315,24 @@ TEXTS = {
         "image_generating": "🎨 **Создаю изображение с помощью модели FLUX...** Подождите 5-15 секунд.",
         "image_caption": "✨ **Создано по запросу:**\n*{prompt}*",
         "image_error": "Не удалось создать фото. Попробуйте другое описание или повторите через мгновение.",
+        "about_text": (
+            "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🤖 **О проекте:**\n"
+            "Современный мультимодальный AI-ассистент на базе искусственного интеллекта новейшего поколения. "
+            "Работает 24/7 на облачном сервере для максимальной скорости и стабильности без сбоев.\n\n"
+            "💡 **Ключевые возможности:**\n"
+            "• 💬 **Умный чат:** Непрерывный диалог с памятью контекста (Groq Cascade: GPT-OSS & Qwen)\n"
+            "• 🎨 **Генератор фото:** HD-изображения без водяных знаков (модель FLUX)\n"
+            "• 🎬 **Вирусные сценарии:** TikTok / Reels / Shorts с высоким удержанием\n"
+            "• 🎁 **Лид-магниты:** Готовые чек-листы, гайды и полезные материалы\n"
+            "• 🚀 **Партнерка:** Бесплатные бонусные запросы за приглашение друзей\n\n"
+            "👨‍💻 **Команда разработки:**\n"
+            "• **Lead Developer / Автор:** [Дмитрий](https://t.me/dimqqka) (@dimqqka)\n"
+            "• **Co-Developer & QA:** [Арсен](https://t.me/arsenq0) (@arsenq0)\n"
+            "• **Технологии:** Python 3.13 • aiogram 3.x • SQLite • Docker • Cloud 24/7\n\n"
+            "✨ *Спасибо, что пользуетесь нашим ботом!*"
+        ),
         "ai_error": "Извините, возникла временная ошибка связи с искусственным интеллектом. Попробуйте еще раз через минуту."
     }
 }

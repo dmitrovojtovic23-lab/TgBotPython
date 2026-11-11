@@ -13,7 +13,7 @@ from database.db import (
 )
 from services.ai_service import ask_ai
 from keyboards.reply import main_menu_keyboard
-from keyboards.inline import payment_options_inline, language_inline_keyboard
+from keyboards.inline import payment_options_inline, language_inline_keyboard, about_inline_keyboard
 from utils.i18n import get_text
 from utils.telegram_helpers import send_ai_response
 
@@ -137,6 +137,24 @@ async def cmd_help(message: types.Message):
     await message.answer(get_text(lang, "help_text"), parse_mode="Markdown")
 
 
+@router.message(F.text.in_(["👨‍💻 Про бота", "👨‍💻 About Bot", "👨‍💻 О боте"]))
+@router.message(Command("about"))
+@router.message(Command("developer"))
+@router.message(Command("dev"))
+async def cmd_about(message: types.Message):
+    """Інформація про бота, автора та стек технологій."""
+    lang = await get_user_language(message.from_user.id)
+    bot_info = await message.bot.get_me()
+    text = get_text(lang, "about_text")
+    kb = about_inline_keyboard(lang=lang, bot_username=bot_info.username or "")
+    await message.answer(
+        text,
+        reply_markup=kb,
+        parse_mode="Markdown",
+        disable_web_page_preview=True
+    )
+
+
 @router.message(F.text.in_(["💬 Запитати ШІ", "💬 Ask AI", "💬 Спросить ИИ"]))
 async def cmd_ask_prompt(message: types.Message):
     lang = await get_user_language(message.from_user.id)
@@ -149,18 +167,18 @@ _MENU_BUTTONS = [
     # uk
     "💬 Запитати ШІ", "🎨 Генерація фото", "🎬 Сценарій TikTok/Reels",
     "🎁 Лід-магніт / Гайд", "🚀 Партнерка & Ліміти", "💳 Поповнити / Донат",
-    "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога", "👑 Адмін-панель",
-    "❌ Скасувати",
+    "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога", "👨‍💻 Про бота",
+    "👑 Адмін-панель", "❌ Скасувати",
     # en
     "💬 Ask AI", "🎨 Generate Image", "🎬 TikTok/Reels Script",
     "🎁 Lead Magnet / Guide", "🚀 Referrals & Limits", "💳 Top Up / Donate",
-    "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help", "👑 Admin Panel",
-    "❌ Cancel",
+    "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help", "👨‍💻 About Bot",
+    "👑 Admin Panel", "❌ Cancel",
     # ru
     "💬 Спросить ИИ", "🎨 Генерация фото", "🎬 Сценарий TikTok/Reels",
     "🎁 Лид-магнит / Гайд", "🚀 Партнерка и Лимиты", "💳 Пополнить / Донат",
-    "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь", "👑 Админ-панель",
-    "❌ Отмена",
+    "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь", "👨‍💻 О боте",
+    "👑 Админ-панель", "❌ Отмена",
 ]
 
 @router.message(F.text & ~F.text.startswith("/") & ~F.text.in_(_MENU_BUTTONS))

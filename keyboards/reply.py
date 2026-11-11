@@ -19,8 +19,11 @@ def main_menu_keyboard(is_admin: bool = False, lang: str = "uk") -> ReplyKeyboar
         ],
         [
             KeyboardButton(text=get_text(lang, "btn_clear")),
-            KeyboardButton(text=get_text(lang, "btn_lang")),
-            KeyboardButton(text=get_text(lang, "btn_help"))
+            KeyboardButton(text=get_text(lang, "btn_lang"))
+        ],
+        [
+            KeyboardButton(text=get_text(lang, "btn_help")),
+            KeyboardButton(text=get_text(lang, "btn_about"))
         ]
     ]
 
