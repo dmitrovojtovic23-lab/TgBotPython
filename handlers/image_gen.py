@@ -4,6 +4,8 @@ import urllib.request
 import urllib.parse
 from io import BytesIO
 
+from PIL import Image
+
 from aiogram import Router, F, types
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -22,9 +24,27 @@ logger = logging.getLogger(__name__)
 IMAGE_BUTTON_TEXTS = ["🎨 Генерація фото", "🎨 Generate Image", "🎨 Генерация фото"]
 CANCEL_WORDS = ["❌ Скасувати", "❌ Cancel", "❌ Отмена"]
 
+# Скільки пікселів зрізати знизу щоб прибрати водяний знак Pollinations
+WATERMARK_CROP_PX = 48
+
 
 class ImageGenStates(StatesGroup):
     waiting_for_image_prompt = State()
+
+
+def remove_watermark(image_bytes: bytes) -> bytes:
+    """Обрізає нижній рядок зображення де Pollinations.ai ставить водяний знак."""
+    try:
+        img = Image.open(BytesIO(image_bytes)).convert("RGB")
+        w, h = img.size
+        # Зрізаємо WATERMARK_CROP_PX пікселів знизу
+        cropped = img.crop((0, 0, w, h - WATERMARK_CROP_PX))
+        out = BytesIO()
+        cropped.save(out, format="JPEG", quality=95)
+        return out.getvalue()
+    except Exception as e:
+        logger.warning(f"Watermark removal failed, sending original: {e}")
+        return image_bytes  # якщо PIL не спрацював — повертаємо оригінал
 
 
 async def enhance_prompt_to_english(user_text: str) -> str:
@@ -53,12 +73,14 @@ async def enhance_prompt_to_english(user_text: str) -> str:
 
 
 async def fetch_image_bytes(english_prompt: str) -> bytes:
-    """Завантажує згенероване зображення з Pollinations.ai FLUX API."""
+    """Завантажує згенероване зображення з Pollinations.ai FLUX API.
+    Запитуємо 1024x1072 — після обрізки 48px знизу отримуємо 1024x1024 без знаку.
+    """
     encoded = urllib.parse.quote(english_prompt)
     seed = abs(hash(english_prompt)) % 99999
     url = (
         f"https://image.pollinations.ai/prompt/{encoded}"
-        f"?width=1024&height=1024&model=flux&nologo=true&seed={seed}"
+        f"?width=1024&height=1072&model=flux&nologo=true&nofeed=true&seed={seed}"
     )
 
     loop = asyncio.get_event_loop()
@@ -133,12 +155,18 @@ async def process_image_prompt(message: types.Message, state: FSMContext):
     try:
         # Крок 1: покращуємо промпт через ШІ
         english_prompt = await enhance_prompt_to_english(message.text)
-        logger.info(f"Image gen: user={user_id}, original='{message.text}', enhanced='{english_prompt}'")
+        logger.info(
+            f"Image gen: user={user_id}, "
+            f"original='{message.text}', enhanced='{english_prompt}'"
+        )
 
-        # Крок 2: скачуємо зображення з Pollinations
-        image_bytes = await fetch_image_bytes(english_prompt)
+        # Крок 2: скачуємо зображення 1024×1072 (з запасом для обрізки)
+        raw_bytes = await fetch_image_bytes(english_prompt)
 
-        # Крок 3: відправляємо фото
+        # Крок 3: прибираємо водяний знак (PIL обрізає 48px знизу → 1024×1024)
+        image_bytes = remove_watermark(raw_bytes)
+
+        # Крок 4: відправляємо фото
         photo = types.BufferedInputFile(image_bytes, filename="generated.jpg")
         caption = get_text(lang, "image_caption", prompt=message.text[:200])
 
