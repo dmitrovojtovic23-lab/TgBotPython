@@ -62,12 +62,14 @@ TEXTS = {
             "💡 **Оберіть зручний спосіб продовжити:**\n\n"
             "1️⃣ **Безкоштовно (Реферали):**\n"
             "Запросіть друга та отримайте **+{bonus} запитів**:\n`{ref_link}`\n\n"
-            "2️⃣ **Поповнення або донат на картку:**\n"
+            "2️⃣ **⭐️ Telegram Stars (Миттєво для будь-якої країни):**\n"
+            "Оберіть кнопку зірок нижче — баланс поповниться автоматично за секунду!\n\n"
+            "3️⃣ **💳 Поповнення на картку:**\n"
             "• **Банк:** {bank}\n"
             "• **Картка:** `{card}` *(натисніть, щоб скопіювати)*\n"
             "• **Отримувач:** {recipient}\n"
             "• **Тариф:** {tariffs}\n\n"
-            "Після переказу натисніть кнопку нижче та надішліть квитанцію:"
+            "Після переказу натисніть кнопку відправки чека:"
         ),
         "viral_input_prompt": (
             "🎬 **Генератор вірусних сценаріїв**\n\n"
@@ -89,16 +91,19 @@ TEXTS = {
         ),
         "generating_wait": "⏳ ШІ генерує відповідь... Зачекайте кілька секунд.",
         "payment_info": (
-            "💳 **Поповнення запитів / Донат на картку**\n\n"
-            "Ви можете підтримати проєкт або придбати додаткові запити прямим переказом на картку:\n\n"
+            "💳 **Поповнення запитів / Донат (Україна та Світ)**\n\n"
+            "⭐️ **1. Миттєво через Telegram Stars (Для будь-якої країни):**\n"
+            "Оберіть один із пакетів із зірочками ⭐️ нижче — баланс поповниться автоматично за 1 секунду без перевірки чеків!\n"
+            "• ⭐️ **50 Stars** = +50 запитів\n"
+            "• ⭐️ **150 Stars** = +200 запитів (вигідно)\n"
+            "• ⭐️ **300 Stars** = 💎 Повний безлімітний доступ\n\n"
+            "💳 **2. Переказ на українську картку:**\n"
             "🏦 **Банк:** {bank}\n"
             "💳 **Номер картки:** `{card}` *(натисніть, щоб скопіювати)*\n"
-            "👤 **Отримувач:** {recipient}\n\n"
-            "💎 **Рекомендовані тарифи:**\n{tariffs}\n\n"
-            "⚡️ **Як отримати запити після оплати:**\n"
-            "1. Зробіть переказ за вказаними реквізитами.\n"
-            "2. Натисніть кнопку **«📤 Надіслати чек про оплату»** нижче.\n"
-            "3. Надішліть скріншот квитанції або суму та точний час переказу."
+            "👤 **Отримувач:** {recipient}\n"
+            "💎 **Рекомендовані тарифи:** {tariffs}\n\n"
+            "⚡️ **Після переказу на картку:**\n"
+            "Натисніть кнопку **«📤 Надіслати чек про оплату»** нижче та відправте скріншот."
         ),
         "receipt_request": "📸 **Надішліть скріншот чека або текст квитанції про оплату:**",
         "receipt_received": "✅ **Дякуємо! Дані про оплату передано адміністратору.**\nПісля перевірки зарахування запити з'являться на вашому балансі.",
@@ -183,7 +188,9 @@ TEXTS = {
             "💡 **Choose how to continue:**\n\n"
             "1️⃣ **Free (Referrals):**\n"
             "Invite a friend and get **+{bonus} requests**:\n`{ref_link}`\n\n"
-            "2️⃣ **Card Transfer / Donation:**\n"
+            "2️⃣ **⭐️ Telegram Stars (Instant Worldwide):**\n"
+            "Select a Star package below — balance updates automatically in 1 second!\n\n"
+            "3️⃣ **💳 Ukrainian Card Transfer:**\n"
             "• **Bank:** {bank}\n"
             "• **Card:** `{card}` *(tap to copy)*\n"
             "• **Recipient:** {recipient}\n"
@@ -210,16 +217,19 @@ TEXTS = {
         ),
         "generating_wait": "⏳ AI is generating the content... Please wait a few seconds.",
         "payment_info": (
-            "💳 **Top Up Requests / Card Donation**\n\n"
-            "You can support the bot or purchase additional requests by card transfer:\n\n"
+            "💳 **Top Up Requests / Support (Worldwide & Ukraine)**\n\n"
+            "⭐️ **1. Instant via Telegram Stars (Worldwide):**\n"
+            "Select one of the Star packages ⭐️ below — your account will be credited automatically in 1 second!\n"
+            "• ⭐️ **50 Stars** = +50 requests\n"
+            "• ⭐️ **150 Stars** = +200 requests (Best value)\n"
+            "• ⭐️ **300 Stars** = 💎 Full Unlimited access\n\n"
+            "💳 **2. Ukrainian Card Transfer:**\n"
             "🏦 **Bank:** {bank}\n"
             "💳 **Card number:** `{card}` *(tap to copy)*\n"
-            "👤 **Recipient:** {recipient}\n\n"
-            "💎 **Suggested rates:**\n{tariffs}\n\n"
-            "⚡️ **How to activate requests after payment:**\n"
-            "1. Send payment using the details above.\n"
-            "2. Tap the **«📤 Send Payment Receipt»** button below.\n"
-            "3. Send a screenshot or text transaction info."
+            "👤 **Recipient:** {recipient}\n"
+            "💎 **Rates:** {tariffs}\n\n"
+            "⚡️ **After sending a card transfer:**\n"
+            "Tap **«📤 Send Payment Receipt»** below and attach your receipt."
         ),
         "receipt_request": "📸 **Please send your receipt screenshot or payment details:**",
         "receipt_received": "✅ **Thank you! Your payment details were sent to admin.**\nYour requests will be credited immediately upon approval.",
@@ -304,7 +314,9 @@ TEXTS = {
             "💡 **Выберите способ продолжить:**\n\n"
             "1️⃣ **Бесплатно (Рефералы):**\n"
             "Пригласите друга и получите **+{bonus} запросов**:\n`{ref_link}`\n\n"
-            "2️⃣ **Пополнение или донат на карту:**\n"
+            "2️⃣ **⭐️ Telegram Stars (Мгновенно для всех стран):**\n"
+            "Выберите пакет звёзд ниже — баланс пополнится моментально за секунду!\n\n"
+            "3️⃣ **💳 Пополнение на карту:**\n"
             "• **Банк:** {bank}\n"
             "• **Карта:** `{card}` *(нажмите, чтобы скопировать)*\n"
             "• **Получатель:** {recipient}\n"
@@ -331,16 +343,19 @@ TEXTS = {
         ),
         "generating_wait": "⏳ ИИ генерирует ответ... Подождите несколько секунд.",
         "payment_info": (
-            "💳 **Пополнение запросов / Донат на карту**\n\n"
-            "Вы можете поддержать проект или докупить запросы прямым переводом на карту:\n\n"
+            "💳 **Пополнение запросов / Донат (Для всех стран и Украина)**\n\n"
+            "⭐️ **1. Мгновенно через Telegram Stars (Для любой страны):**\n"
+            "Выберите один из пакетов со звёздами ⭐️ ниже — баланс пополнится моментально за 1 секунду без чеков!\n"
+            "• ⭐️ **50 Stars** = +50 запросов\n"
+            "• ⭐️ **150 Stars** = +200 запросов (выгодно)\n"
+            "• ⭐️ **300 Stars** = 💎 Полный безлимитный доступ\n\n"
+            "💳 **2. Перевод на украинскую карту:**\n"
             "🏦 **Банк:** {bank}\n"
             "💳 **Номер карты:** `{card}` *(нажмите, чтобы скопировать)*\n"
-            "👤 **Получатель:** {recipient}\n\n"
-            "💎 **Рекомендуемые тарифы:**\n{tariffs}\n\n"
-            "⚡️ **Как получить запросы после оплаты:**\n"
-            "1. Сделайте перевод по указанным реквизитам.\n"
-            "2. Нажмите кнопку **«📤 Отправить чек об оплате»** ниже.\n"
-            "3. Отправьте скриншот квитанции или точное время и сумму перевода."
+            "👤 **Получатель:** {recipient}\n"
+            "💎 **Тарифы:** {tariffs}\n\n"
+            "⚡️ **После перевода на карту:**\n"
+            "Нажмите кнопку **«📤 Отправить чек об оплате»** ниже и отправьте скриншот."
         ),
         "receipt_request": "📸 **Отправьте скриншот чека или текст квитанции об оплате:**",
         "receipt_received": "✅ **Спасибо! Данные об оплате переданы администратору.**\nПосле проверки запросы появятся на вашем балансе.",

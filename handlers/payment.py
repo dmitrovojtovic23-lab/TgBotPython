@@ -39,6 +39,158 @@ async def show_payment_menu(message: types.Message):
     )
 
 
+# --- Оплата Telegram Stars (міжнародні платежі) ---
+
+@router.callback_query(F.data.in_(["buy_stars_50", "buy_stars_150", "buy_stars_300"]))
+async def process_buy_stars(callback: types.CallbackQuery):
+    """Створення та надсилання рахунку на оплату через Telegram Stars."""
+    lang = await get_user_language(callback.from_user.id)
+    payload = callback.data
+
+    packages = {
+        "buy_stars_50": {
+            "stars": 50,
+            "title": {
+                "uk": "⭐️ +50 AI Запитів",
+                "en": "⭐️ +50 AI Requests",
+                "ru": "⭐️ +50 AI Запросов"
+            },
+            "desc": {
+                "uk": "Миттєве поповнення балансу бота на 50 запитів через Telegram Stars.",
+                "en": "Instant bot top up for 50 requests using Telegram Stars.",
+                "ru": "Мгновенное пополнение баланса бота на 50 запросов через Telegram Stars."
+            }
+        },
+        "buy_stars_150": {
+            "stars": 150,
+            "title": {
+                "uk": "⭐️ +200 AI Запитів (Вигідно)",
+                "en": "⭐️ +200 AI Requests (Best Value)",
+                "ru": "⭐️ +200 AI Запросов (Выгодно)"
+            },
+            "desc": {
+                "uk": "Поповнення на 200 запитів з бонусом через Telegram Stars.",
+                "en": "Top up for 200 requests with bonus via Telegram Stars.",
+                "ru": "Пополнение на 200 запросов с бонусом через Telegram Stars."
+            }
+        },
+        "buy_stars_300": {
+            "stars": 300,
+            "title": {
+                "uk": "💎 Повний Безліміт",
+                "en": "💎 Full Unlimited Access",
+                "ru": "💎 Полный Безлимит"
+            },
+            "desc": {
+                "uk": "Необмежений доступ до всіх функцій бота без жодних лімітів!",
+                "en": "Unlimited access to all bot features without any limits!",
+                "ru": "Неограниченный доступ ко всем функциям бота без каких-либо лимитов!"
+            }
+        }
+    }
+
+    pkg = packages.get(payload)
+    if not pkg:
+        await callback.answer("Пакет не знайдено", show_alert=True)
+        return
+
+    title = pkg["title"].get(lang, pkg["title"]["uk"])
+    desc = pkg["desc"].get(lang, pkg["desc"]["uk"])
+
+    try:
+        await callback.bot.send_invoice(
+            chat_id=callback.from_user.id,
+            title=title,
+            description=desc,
+            payload=payload,
+            currency="XTR",
+            prices=[types.LabeledPrice(label=title, amount=pkg["stars"])],
+            provider_token=None
+        )
+    except Exception as e:
+        logger.error(f"Помилка створення Stars інвойсу: {e}")
+        await callback.message.answer("❌ Не вдалося створити рахунок на оплату зірками. Спробуйте пізніше.")
+
+    await callback.answer()
+
+
+@router.pre_checkout_query()
+async def process_pre_checkout_query(pre_checkout_query: types.PreCheckoutQuery):
+    """Підтвердження готовності прийняти платіж Telegram Stars."""
+    await pre_checkout_query.answer(ok=True)
+
+
+@router.message(F.successful_payment)
+async def process_successful_payment(message: types.Message):
+    """Обробка успішної оплати Telegram Stars."""
+    pm = message.successful_payment
+    user_id = message.from_user.id
+    payload = pm.invoice_payload
+    stars_amount = pm.total_amount
+    lang = await get_user_language(user_id)
+    is_admin = config.is_admin(user_id)
+
+    # Визначаємо нарахований бонус
+    if payload == "buy_stars_50":
+        bonus = 50
+        is_infinite = False
+    elif payload == "buy_stars_150":
+        bonus = 200
+        is_infinite = False
+    elif payload == "buy_stars_300":
+        bonus = 99999
+        is_infinite = True
+    else:
+        bonus = stars_amount
+        is_infinite = False
+
+    await give_user_bonus(user_id, bonus)
+
+    if is_infinite:
+        success_text = {
+            "uk": "💎 **Оплату успішно здійснено!**\nВам активовано **БЕЗЛІМІТНИЙ доступ** до всіх функцій бота! Дякуємо за підтримку!",
+            "en": "💎 **Payment successful!**\nYou now have **UNLIMITED access** to all bot features! Thank you for your support!",
+            "ru": "💎 **Оплата успешно завершена!**\nВам активирован **БЕЗЛИМИТНЫЙ доступ** ко всем функциям бота! Спасибо за поддержку!"
+        }.get(lang, "💎 Оплату успішно здійснено! Безліміт активовано.")
+    else:
+        success_text = {
+            "uk": f"🎉 **Оплату успішно здійснено!**\nВам нараховано **+{bonus} запитів**. Дякуємо за покупку!",
+            "en": f"🎉 **Payment successful!**\nYou received **+{bonus} requests**. Thank you for your purchase!",
+            "ru": f"🎉 **Оплата успешно завершена!**\nВам начислено **+{bonus} запросов**. Спасибо за покупку!"
+        }.get(lang, f"🎉 Оплату успішно здійснено! Нараховано +{bonus} запитів.")
+
+    await message.answer(
+        success_text,
+        reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        parse_mode="Markdown"
+    )
+
+    # Сповіщення адміністраторам
+    uname_safe = escape_md(message.from_user.username) if message.from_user.username else None
+    username_str = f"@{uname_safe}" if uname_safe else escape_md(message.from_user.full_name or str(user_id))
+
+    admin_notify = (
+        "⭐️ **Нова автоматична оплата Telegram Stars!**\n"
+        f"👤 Користувач: {username_str} (ID: `{user_id}`)\n"
+        f"⭐️ Оплачено: **{stars_amount} Stars**\n"
+        f"📦 Пакет: `{payload}` (+{bonus} запитів)\n"
+        f"🆔 Charge ID: `{pm.telegram_payment_charge_id}`"
+    )
+
+    for admin_id in config.admin_id_list:
+        try:
+            await message.bot.send_message(
+                chat_id=admin_id,
+                text=admin_notify,
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logger.error(f"Не вдалося сповістити адміна {admin_id} про Stars: {e}")
+
+
+# --- Ручна оплата на картку з чеками ---
+
+
 @router.callback_query(F.data == "send_receipt")
 async def ask_for_receipt(callback: types.CallbackQuery, state: FSMContext):
     """Запит на надання квитанції про оплату."""

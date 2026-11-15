@@ -13,10 +13,35 @@ def language_inline_keyboard() -> InlineKeyboardMarkup:
 
 
 def payment_options_inline(lang: str = "uk") -> InlineKeyboardMarkup:
-    """Кнопки під інформацією про оплату."""
+    """Кнопки під інформацією про оплату: Telegram Stars + Чек на картку."""
+    stars_50_text = {
+        "uk": "⭐️ 50 Stars (+50)",
+        "en": "⭐️ 50 Stars (+50)",
+        "ru": "⭐️ 50 Stars (+50)"
+    }.get(lang, "⭐️ 50 Stars (+50)")
+
+    stars_150_text = {
+        "uk": "⭐️ 150 Stars (+200)",
+        "en": "⭐️ 150 Stars (+200)",
+        "ru": "⭐️ 150 Stars (+200)"
+    }.get(lang, "⭐️ 150 Stars (+200)")
+
+    stars_300_text = {
+        "uk": "⭐️ 300 Stars (💎 Безліміт)",
+        "en": "⭐️ 300 Stars (💎 Unlimited)",
+        "ru": "⭐️ 300 Stars (💎 Безлимит)"
+    }.get(lang, "⭐️ 300 Stars (💎 Unlimited)")
+
     btn_text = get_text(lang, "btn_send_receipt")
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [
+                InlineKeyboardButton(text=stars_50_text, callback_data="buy_stars_50"),
+                InlineKeyboardButton(text=stars_150_text, callback_data="buy_stars_150")
+            ],
+            [
+                InlineKeyboardButton(text=stars_300_text, callback_data="buy_stars_300")
+            ],
             [
                 InlineKeyboardButton(text=btn_text, callback_data="send_receipt")
             ]
