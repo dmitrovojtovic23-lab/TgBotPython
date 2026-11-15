@@ -7,6 +7,7 @@ from database.db import give_user_bonus, get_user_language
 from keyboards.inline import payment_options_inline, admin_approval_inline
 from keyboards.reply import cancel_keyboard, main_menu_keyboard
 from utils.i18n import get_text
+from utils.telegram_helpers import escape_md
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -56,11 +57,13 @@ async def process_receipt_photo(message: types.Message, state: FSMContext):
     """Обробка надісланого фото чека."""
     await state.clear()
     user = message.from_user
-    username = f"@{user.username}" if user.username else user.full_name
+    # Екрануємо username щоб уникнути помилки Markdown парсера
+    uname_safe = escape_md(user.username) if user.username else None
+    username = f"@{uname_safe}" if uname_safe else escape_md(user.full_name or str(user.id))
     lang = await get_user_language(user.id)
 
     photo_id = message.photo[-1].file_id
-    caption = message.caption or "Без опису"
+    caption = escape_md(message.caption or "Без опису")
 
     admin_text = (
         "🔔 **Новий чек про оплату!**\n"
@@ -102,12 +105,14 @@ async def process_receipt_text(message: types.Message, state: FSMContext):
 
     await state.clear()
     user = message.from_user
-    username = f"@{user.username}" if user.username else user.full_name
+    uname_safe = escape_md(user.username) if user.username else None
+    username = f"@{uname_safe}" if uname_safe else escape_md(user.full_name or str(user.id))
+    msg_safe = escape_md(message.text or "")
 
     admin_text = (
         "🔔 **Нове текстове повідомлення про оплату!**\n"
         f"👤 Користувач: {username} (ID: `{user.id}`)\n"
-        f"💬 Текст: {message.text}"
+        f"💬 Текст: {msg_safe}"
     )
 
     for admin_id in config.admin_id_list:

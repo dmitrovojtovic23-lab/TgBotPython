@@ -7,6 +7,15 @@ from aiogram.exceptions import TelegramBadRequest
 logger = logging.getLogger(__name__)
 
 
+def escape_md(text: str) -> str:
+    """Екранує спецсимволи Markdown v1: _, *, `, ["""
+    if not text:
+        return ""
+    for ch in ["_", "*", "`", "["]:
+        text = text.replace(ch, f"\\{ch}")
+    return text
+
+
 async def send_ai_response(
     message: types.Message,
     text: str,

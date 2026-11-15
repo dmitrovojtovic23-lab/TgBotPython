@@ -1,8 +1,10 @@
 import logging
 from aiogram import Router, F, types
 from aiogram.filters import Command
+from aiogram.exceptions import TelegramBadRequest
 from config.settings import config
 from database.db import get_admin_stats, give_user_bonus
+from utils.telegram_helpers import escape_md
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -15,13 +17,18 @@ async def cmd_myid(message: types.Message):
     user_id = message.from_user.id
     is_admin = config.is_admin(user_id)
     status = "👑 **Адміністратор (повний безліміт)**" if is_admin else "👤 Користувач"
+    uname_raw = message.from_user.username
+    uname_str = f"@{escape_md(uname_raw)}" if uname_raw else "не встановлено"
 
     text = (
         f"🆔 **Ваш Telegram ID:** `{user_id}`\n"
-        f"🏷 **Username:** @{message.from_user.username or 'не встановлено'}\n"
+        f"🏷 **Username:** {uname_str}\n"
         f"🔰 **Статус:** {status}"
     )
-    await message.answer(text, parse_mode="Markdown")
+    try:
+        await message.answer(text, parse_mode="Markdown")
+    except TelegramBadRequest:
+        await message.answer(text, parse_mode=None)
 
 
 @router.message(F.text.in_(["👑 Адмін-панель", "👑 Admin Panel", "👑 Админ-панель"]))
@@ -38,7 +45,8 @@ async def cmd_admin_panel(message: types.Message):
 
     recent_text = ""
     for r in stats["recent_users"]:
-        uname = f"@{r['username']}" if r['username'] else "без юзернейму"
+        raw_u = r.get("username")
+        uname = f"@{escape_md(raw_u)}" if raw_u else "без юзернейму"
         recent_text += f"• `{r['user_id']}` ({uname}) — {r['created_at'][:16]}\n"
 
     text = (
@@ -54,7 +62,11 @@ async def cmd_admin_panel(message: types.Message):
         "• `/give <ID> <кількість>` — нарахувати бонусні запити користувачу\n"
         "• `/billing` — інструкція з підключення картки до AI-провайдерів"
     )
-    await message.answer(text, parse_mode="Markdown")
+    try:
+        await message.answer(text, parse_mode="Markdown")
+    except TelegramBadRequest as e:
+        logger.warning(f"Помилка форматування розмітки в адмін-панелі: {e}. Відправляю чистим текстом...")
+        await message.answer(text, parse_mode=None)
 
 
 @router.message(Command("give"))
