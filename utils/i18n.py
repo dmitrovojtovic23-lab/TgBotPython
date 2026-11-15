@@ -8,7 +8,8 @@ TEXTS = {
     "uk": {
         "choose_lang": "👋 **Оберіть мову інтерфейсу:**\nPlease choose your language:\nПожалуйста, выберите язык:",
         "lang_selected": "✅ Мову встановлено: **🇺🇦 Українська**",
-        "btn_chat": "💬 Запитати ШІ",
+        "btn_chat": "💬 AI Чат & Фото",
+        "btn_code": "💻 AI Програміст / Код",
         "btn_image": "🎨 Генерація фото",
         "btn_radar": "🚩 Детектив листувань & Red Flags",
         "btn_viral": "🎬 Сценарій TikTok/Reels",
@@ -39,7 +40,23 @@ TEXTS = {
         "admin_welcome_note": "\n\n👑 **Ви визначені як Адміністратор (повний безліміт на всі запити)!**",
         "new_referral_notify": "🎉 **Чудова новина!** За вашим посиланням зареєструвався новий користувач.\nВам нараховано **+{bonus} бонусних запитів!**",
         "history_cleared": "🧹 **Контекст розмови успішно очищено!**\nШтучний інтелект почне діалог з чистого аркуша.",
-        "ask_prompt": "Введіть ваше запитання прямо у чат, і ШІ з радістю відповість з урахуванням контексту!",
+        "ask_prompt": (
+            "💬 **Універсальний AI Чат & Студія фото**\n\n"
+            "Ви можете запитати що завгодно або попросити згенерувати фото:\n"
+            "• ✍️ **Будь-яке запитання:** пишіть прямо в чат — ШІ пам'ятає весь контекст!\n"
+            "• 🎨 **Генерація фото:** напишіть на початку *«Намалюй [опис]»* (наприклад: *«Намалюй кота-самурая під дощем»* чи `/image Київ 2050`)."
+        ),
+        "code_input_prompt": (
+            "💻 **AI Senior Developer & Code Assistant**\n\n"
+            "Опишіть завдання або надішліть код, який потрібно написати, виправити чи пояснити.\n\n"
+            "🚀 **Можливості AI Програміста:**\n"
+            "• 👨‍💻 Написати код будь-якою мовою (Python, JavaScript, C++, HTML/CSS, Go, PHP тощо)\n"
+            "• 🐞 Знайти та виправити баги (надішліть свій код з помилкою)\n"
+            "• 🎓 Розв'язати домашку, лабораторну або алгоритмічну задачу\n"
+            "• 🤖 Створити Telegram-бота, парсер сайтів, скрипт або міні-гру\n"
+            "• ⚙️ Покрокові інструкції щодо запуску та встановлення бібліотек"
+        ),
+        "code_generating_wait": "⚡️ **AI Програміст аналізує задачу та пише код...** Зачекайте кілька секунд.",
         "action_cancelled": "Дію скасовано. Повертаємось у головне меню.",
         "help_text": (
             "📖 **Як користуватися ботом:**\n\n"
@@ -134,7 +151,8 @@ TEXTS = {
     "en": {
         "choose_lang": "👋 **Please choose your interface language:**",
         "lang_selected": "✅ Language set to: **🇬🇧 English**",
-        "btn_chat": "💬 Ask AI",
+        "btn_chat": "💬 AI Chat & Photo",
+        "btn_code": "💻 AI Developer / Code",
         "btn_image": "🎨 Generate Image",
         "btn_radar": "🚩 Message Detective & Red Flags",
         "btn_viral": "🎬 TikTok/Reels Script",
@@ -165,7 +183,23 @@ TEXTS = {
         "admin_welcome_note": "\n\n👑 **You are recognized as an Administrator (unlimited requests)!**",
         "new_referral_notify": "🎉 **Great news!** A new user joined via your link.\nYou earned **+{bonus} bonus requests!**",
         "history_cleared": "🧹 **Conversation context successfully cleared!**\nThe AI will start fresh.",
-        "ask_prompt": "Type your message directly into the chat and the AI will respond taking prior context into account!",
+        "ask_prompt": (
+            "💬 **Universal AI Chat & Photo Studio**\n\n"
+            "Ask any question or prompt the AI to generate an image:\n"
+            "• ✍️ **Chat:** write anything directly here — AI remembers conversation context!\n"
+            "• 🎨 **Images:** simply start with *«Draw [description]»* (e.g.: *«Draw a samurai cat in a neon city»* or `/image futuristic Kyiv 2050`)."
+        ),
+        "code_input_prompt": (
+            "💻 **AI Senior Developer & Code Assistant**\n\n"
+            "Describe your coding problem or paste code you want fixed, optimized, or explained.\n\n"
+            "🚀 **Capabilities:**\n"
+            "• 👨‍💻 Write production-ready code in any language (Python, JavaScript, C++, HTML/CSS, Go, etc.)\n"
+            "• 🐞 Debug errors and fix broken scripts (send your code with the error)\n"
+            "• 🎓 Solve computer science homework, algorithms & lab assignments\n"
+            "• 🤖 Build Telegram bots, web scrapers, APIs, and mini-games\n"
+            "• ⚙️ Step-by-step logic, library install and run instructions"
+        ),
+        "code_generating_wait": "⚡️ **AI Developer is analyzing and writing code...** Please wait a few seconds.",
         "action_cancelled": "Action cancelled. Returning to main menu.",
         "help_text": (
             "📖 **How to use this bot:**\n\n"
@@ -260,7 +294,8 @@ TEXTS = {
     "ru": {
         "choose_lang": "👋 **Пожалуйста, выберите язык интерфейса:**",
         "lang_selected": "✅ Язык установлен: **🇷🇺 Русский**",
-        "btn_chat": "💬 Спросить ИИ",
+        "btn_chat": "💬 AI Чат & Фото",
+        "btn_code": "💻 AI Программист / Код",
         "btn_image": "🎨 Генерация фото",
         "btn_radar": "🚩 Детектив переписок & Red Flags",
         "btn_viral": "🎬 Сценарий TikTok/Reels",
@@ -291,7 +326,23 @@ TEXTS = {
         "admin_welcome_note": "\n\n👑 **Вы определены как Администратор (полный безлимит на все запросы)!**",
         "new_referral_notify": "🎉 **Отличная новость!** По вашей ссылке зарегистрировался новый пользователь.\nВам начислено **+{bonus} бонусных запросов!**",
         "history_cleared": "🧹 **Контекст разговора успешно очищен!**\nИскусственный интеллект начнет диалог с чистого листа.",
-        "ask_prompt": "Введите ваш вопрос прямо в чат, и ИИ с радостью ответит с учетом контекста!",
+        "ask_prompt": (
+            "💬 **Универсальный AI Чат и Фотостудия**\n\n"
+            "Вы можете задать любой вопрос или попросить создать изображение:\n"
+            "• ✍️ **Чат:** общайтесь прямо в чате — ИИ помнит весь контекст диалога!\n"
+            "• 🎨 **Фото:** напишите в начале *«Нарисуй [описание]»* (например: *«Нарисуй кота-самурая в неоновом городе»* или `/image Киев 2050`)."
+        ),
+        "code_input_prompt": (
+            "💻 **AI Senior Developer & Code Assistant**\n\n"
+            "Опишите вашу задачу по программированию или отправьте код для исправления/оптимизации.\n\n"
+            "🚀 **Что умеет AI Программист:**\n"
+            "• 👨‍💻 Писать готовый код на любом языке (Python, JavaScript, C++, HTML/CSS, Go, PHP и др.)\n"
+            "• 🐞 Находить и исправлять ошибки в коде (отправьте код с ошибкой)\n"
+            "• 🎓 Решать лабораторные, домашки и алгоритмические задачи\n"
+            "• 🤖 Создавать Telegram-ботов, парсеры сайтов, скрипты и мини-игры\n"
+            "• ⚙️ Пошаговые инструкции по запуску и установке библиотек"
+        ),
+        "code_generating_wait": "⚡️ **AI Программист анализирует задачу и пишет код...** Подождите пару секунд.",
         "action_cancelled": "Действие отменено. Возврат в главное меню.",
         "help_text": (
             "📖 **Как пользоваться ботом:**\n\n"
@@ -460,4 +511,18 @@ def get_system_prompt_radar(lang: str) -> str:
         "   • 💅 **Варіант Б (Тонкий сарказм / Підкол):** дотепна іронія, яка знешкоджує маніпулятора.\n"
         "   • 🔥 **Варіант В (Перехоплення гри / Флірт):** витончений хід для зміни правил гри на свою користь.\n"
         "🧠 **4. ВЕРДИКТ ЕКСПЕРТА:** 1-2 речення золотого підсумку, як вчинити найкраще."
+    )
+
+
+def get_system_prompt_coder(lang: str) -> str:
+    lang_name = "українською мовою" if lang == "uk" else ("English" if lang == "en" else "на русском языке")
+    return (
+        f"Ти — досвідчений Senior Full-Stack Developer, софтверний архітектор та експертний ментор з програмування. "
+        f"Мова відповідей та пояснень: ОБОВ'ЯЗКОВО {lang_name}. "
+        "Твоє завдання — писати бездоганний, чистий, безпечний, оптимізований та сучасний код.\n\n"
+        "Структура відповіді:\n"
+        "1. 📌 **Короткий огляд:** 1-2 речення про суть та обраний підхід.\n"
+        "2. 💻 **Повний робочий код:** обов'язково оформлюй у блоки коду Markdown із зазначенням мови (наприклад, ```python ... ```). Код має бути повністю робочим і готовим до запуску (без упущень чи 'тут допишіть самі').\n"
+        "3. ⚙️ **Інструкція запуску:** як встановити бібліотеки (`pip install ...`) та запустити скрипт.\n"
+        "4. 💡 **Пояснення:** стислий коментар ключових моментів та найкращих практик (Best Practices)."
     )

@@ -7,7 +7,7 @@ def main_menu_keyboard(is_admin: bool = False, lang: str = "uk") -> ReplyKeyboar
     rows = [
         [
             KeyboardButton(text=get_text(lang, "btn_chat")),
-            KeyboardButton(text=get_text(lang, "btn_image"))
+            KeyboardButton(text=get_text(lang, "btn_code"))
         ],
         [
             KeyboardButton(text=get_text(lang, "btn_radar")),

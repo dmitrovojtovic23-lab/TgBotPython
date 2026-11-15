@@ -8,7 +8,8 @@ from utils.i18n import (
     get_system_prompt_chat,
     get_system_prompt_viral,
     get_system_prompt_lead_magnet,
-    get_system_prompt_radar
+    get_system_prompt_radar,
+    get_system_prompt_coder
 )
 
 logger = logging.getLogger(__name__)
@@ -154,4 +155,24 @@ async def analyze_red_flags(text_to_analyze: str, user_id: int = None, lang: str
         return analysis
     except Exception as e:
         logger.error(f"Помилка аналізу Red Flags: {e}")
+        return get_text(lang, "ai_error")
+
+
+async def generate_code(task: str, user_id: int = None, lang: str = "uk") -> str:
+    """Генерація, налагодження та пояснення коду від AI Програміста."""
+    try:
+        system_prompt = get_system_prompt_coder(lang)
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Coding task / code request:\n\"\"\"\n{task}\n\"\"\""},
+        ]
+        code_result = await execute_ai_with_failover(messages, temperature=0.3, max_tokens=2500)
+
+        if user_id:
+            await add_chat_history(user_id, "user", f"[AI Програміст]: {task[:100]}")
+            await add_chat_history(user_id, "assistant", code_result)
+
+        return code_result
+    except Exception as e:
+        logger.error(f"Помилка генерації коду: {e}")
         return get_text(lang, "ai_error")

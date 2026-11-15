@@ -16,6 +16,7 @@ from keyboards.reply import main_menu_keyboard
 from keyboards.inline import payment_options_inline, language_inline_keyboard, about_inline_keyboard
 from utils.i18n import get_text
 from utils.telegram_helpers import send_ai_response
+from handlers.image_gen import generate_and_send_image
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -155,35 +156,62 @@ async def cmd_about(message: types.Message):
     )
 
 
-@router.message(F.text.in_(["💬 Запитати ШІ", "💬 Ask AI", "💬 Спросить ИИ"]))
+def detect_image_request(text: str) -> tuple[bool, str]:
+    """Визначає, чи є текстовий запит проханням створити фото/малюнок, та витягує чистий опис."""
+    t = text.strip()
+    low = t.lower()
+
+    triggers = [
+        # uk
+        "намалюй мені", "намалюй", "згенери мені фото", "згенери фото", "згенеруй фото",
+        "згенери картинку", "згенеруй картинку", "згенеруй зображення", "зроби фото",
+        "зроби картинку", "створи фото", "створи картинку", "створи зображення",
+        # en
+        "draw me", "draw", "generate image", "generate photo", "create image", "create photo", "paint",
+        # ru
+        "нарисуй мне", "нарисуй", "сгенерируй фото", "сгенерируй картинку", "сделай фото",
+        "сделай картинку", "создай фото", "создай картинку"
+    ]
+
+    for trig in triggers:
+        if low.startswith(trig):
+            prompt = t[len(trig):].strip(" :,.-")
+            return True, prompt if prompt else t
+
+    return False, t
+
+
+@router.message(F.text.in_([
+    "💬 AI Чат & Фото", "💬 AI Chat & Photo", "💬 Запитати ШІ", "💬 Ask AI", "💬 Спросить ИИ"
+]))
 async def cmd_ask_prompt(message: types.Message):
     lang = await get_user_language(message.from_user.id)
-    await message.answer(get_text(lang, "ask_prompt"))
+    await message.answer(get_text(lang, "ask_prompt"), parse_mode="Markdown")
 
 
 
 # Всі тексти кнопок меню — щоб catch-all не перехоплював їх
 _MENU_BUTTONS = [
     # uk
-    "💬 Запитати ШІ", "🎨 Генерація фото", "🚩 Детектив листувань & Red Flags",
-    "🎬 Сценарій TikTok/Reels", "🎁 Лід-магніт / Гайд", "🚀 Партнерка & Ліміти",
-    "💳 Поповнити / Донат", "🧹 Очистити діалог", "🌐 Змінити мову", "ℹ️ Допомога",
-    "👨‍💻 Про бота", "👑 Адмін-панель", "❌ Скасувати",
+    "💬 AI Чат & Фото", "💬 Запитати ШІ", "💻 AI Програміст / Код", "🎨 Генерація фото",
+    "🚩 Детектив листувань & Red Flags", "🎬 Сценарій TikTok/Reels", "🎁 Лід-магніт / Гайд",
+    "🚀 Партнерка & Ліміти", "💳 Поповнити / Донат", "🧹 Очистити діалог", "🌐 Змінити мову",
+    "ℹ️ Допомога", "👨‍💻 Про бота", "👑 Адмін-панель", "❌ Скасувати",
     # en
-    "💬 Ask AI", "🎨 Generate Image", "🚩 Message Detective & Red Flags",
-    "🎬 TikTok/Reels Script", "🎁 Lead Magnet / Guide", "🚀 Referrals & Limits",
-    "💳 Top Up / Donate", "🧹 Clear Chat", "🌐 Change Language", "ℹ️ Help",
-    "👨‍💻 About Bot", "👑 Admin Panel", "❌ Cancel",
+    "💬 AI Chat & Photo", "💬 Ask AI", "💻 AI Developer / Code", "🎨 Generate Image",
+    "🚩 Message Detective & Red Flags", "🎬 TikTok/Reels Script", "🎁 Lead Magnet / Guide",
+    "🚀 Referrals & Limits", "💳 Top Up / Donate", "🧹 Clear Chat", "🌐 Change Language",
+    "ℹ️ Help", "👨‍💻 About Bot", "👑 Admin Panel", "❌ Cancel",
     # ru
-    "💬 Спросить ИИ", "🎨 Генерация фото", "🚩 Детектив переписок & Red Flags",
-    "🎬 Сценарий TikTok/Reels", "🎁 Лид-магнит / Гайд", "🚀 Партнерка и Лимиты",
-    "💳 Пополнить / Донат", "🧹 Очистить диалог", "🌐 Сменить язык", "ℹ️ Помощь",
-    "👨‍💻 О боте", "👑 Админ-панель", "❌ Отмена",
+    "💬 AI Чат & Фото", "💬 Спросить ИИ", "💻 AI Программист / Код", "🎨 Генерация фото",
+    "🚩 Детектив переписок & Red Flags", "🎬 Сценарий TikTok/Reels", "🎁 Лид-магнит / Гайд",
+    "🚀 Партнерка и Лимиты", "💳 Пополнить / Донат", "🧹 Очистить диалог", "🌐 Сменить язык",
+    "ℹ️ Помощь", "👨‍💻 О боте", "👑 Админ-панель", "❌ Отмена",
 ]
 
 @router.message(F.text & ~F.text.startswith("/") & ~F.text.in_(_MENU_BUTTONS))
 async def handle_chat_message(message: types.Message):
-    """Обробник звичайних текстових запитів до ШІ."""
+    """Обробник звичайних текстових запитів до ШІ (чат + автогенерація фото)."""
     user_id = message.from_user.id
     lang = await get_user_language(user_id)
 
@@ -211,8 +239,15 @@ async def handle_chat_message(message: types.Message):
         )
         return
 
-    # Показуємо стан "друкує"
-    await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
+    is_admin = config.is_admin(user_id)
 
+    # Автоматичне розпізнавання запиту на створення зображення (наприклад, "Намалюй кота")
+    is_img, img_prompt = detect_image_request(message.text)
+    if is_img:
+        await generate_and_send_image(message, img_prompt, lang=lang, is_admin=is_admin)
+        return
+
+    # Звичайний текстовий запит до ШІ з пам'яттю діалогу
+    await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
     reply = await ask_ai(user_id, message.text, lang=lang)
     await send_ai_response(message, reply)

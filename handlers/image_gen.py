@@ -7,6 +7,7 @@ from io import BytesIO
 from PIL import Image
 
 from aiogram import Router, F, types
+from aiogram.filters import Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
@@ -93,6 +94,90 @@ async def fetch_image_bytes(english_prompt: str) -> bytes:
     return await loop.run_in_executor(None, _fetch)
 
 
+async def generate_and_send_image(
+    message: types.Message,
+    prompt_text: str,
+    lang: str = "uk",
+    is_admin: bool = False
+):
+    """Генерує фото за описом через Pollinations FLUX та надсилає користувачу."""
+    await message.answer(
+        get_text(lang, "image_generating"),
+        parse_mode="Markdown",
+    )
+    await message.bot.send_chat_action(chat_id=message.chat.id, action="upload_photo")
+
+    try:
+        # Крок 1: покращуємо промпт через ШІ
+        english_prompt = await enhance_prompt_to_english(prompt_text)
+        logger.info(
+            f"Image gen: user={message.from_user.id}, "
+            f"original='{prompt_text}', enhanced='{english_prompt}'"
+        )
+
+        # Крок 2: скачуємо зображення 1024×1072 (з запасом для обрізки)
+        raw_bytes = await fetch_image_bytes(english_prompt)
+
+        # Крок 3: прибираємо водяний знак (PIL обрізає 48px знизу → 1024×1024)
+        image_bytes = remove_watermark(raw_bytes)
+
+        # Крок 4: відправляємо фото
+        photo = types.BufferedInputFile(image_bytes, filename="generated.jpg")
+        caption = get_text(lang, "image_caption", prompt=prompt_text[:200])
+
+        await message.answer_photo(
+            photo=photo,
+            caption=caption,
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+            parse_mode="Markdown",
+        )
+
+    except Exception as e:
+        logger.error(f"Image generation error for user {message.from_user.id}: {e}", exc_info=True)
+        await message.answer(
+            get_text(lang, "image_error"),
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        )
+
+
+@router.message(Command("image"))
+@router.message(Command("img"))
+@router.message(Command("draw"))
+async def cmd_draw_image(message: types.Message, command: CommandObject, state: FSMContext):
+    user_id = message.from_user.id
+    lang = await get_user_language(user_id)
+    is_admin = config.is_admin(user_id)
+
+    if not await check_and_spend_limit(user_id):
+        bot_info = await message.bot.get_me()
+        ref_link = f"https://t.me/{bot_info.username}?start=ref_{user_id}"
+        await message.answer(
+            get_text(
+                lang,
+                "out_of_limits",
+                bonus=config.referral_bonus,
+                ref_link=ref_link,
+                bank=config.payment_bank,
+                card=config.payment_card,
+                recipient=config.payment_recipient,
+                tariffs=config.payment_tariffs,
+            ),
+            reply_markup=payment_options_inline(lang=lang),
+            parse_mode="Markdown",
+        )
+        return
+
+    if command.args and command.args.strip():
+        await generate_and_send_image(message, command.args.strip(), lang=lang, is_admin=is_admin)
+    else:
+        await state.set_state(ImageGenStates.waiting_for_image_prompt)
+        await message.answer(
+            get_text(lang, "image_prompt_request"),
+            reply_markup=cancel_keyboard(lang=lang),
+            parse_mode="Markdown",
+        )
+
+
 @router.message(F.text.in_(IMAGE_BUTTON_TEXTS))
 async def start_image_gen(message: types.Message, state: FSMContext):
     """Обробник натискання кнопки '🎨 Генерація фото'."""
@@ -144,42 +229,4 @@ async def process_image_prompt(message: types.Message, state: FSMContext):
         return
 
     await state.clear()
-
-    # Показуємо, що генеруємо
-    await message.answer(
-        get_text(lang, "image_generating"),
-        parse_mode="Markdown",
-    )
-    await message.bot.send_chat_action(chat_id=message.chat.id, action="upload_photo")
-
-    try:
-        # Крок 1: покращуємо промпт через ШІ
-        english_prompt = await enhance_prompt_to_english(message.text)
-        logger.info(
-            f"Image gen: user={user_id}, "
-            f"original='{message.text}', enhanced='{english_prompt}'"
-        )
-
-        # Крок 2: скачуємо зображення 1024×1072 (з запасом для обрізки)
-        raw_bytes = await fetch_image_bytes(english_prompt)
-
-        # Крок 3: прибираємо водяний знак (PIL обрізає 48px знизу → 1024×1024)
-        image_bytes = remove_watermark(raw_bytes)
-
-        # Крок 4: відправляємо фото
-        photo = types.BufferedInputFile(image_bytes, filename="generated.jpg")
-        caption = get_text(lang, "image_caption", prompt=message.text[:200])
-
-        await message.answer_photo(
-            photo=photo,
-            caption=caption,
-            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
-            parse_mode="Markdown",
-        )
-
-    except Exception as e:
-        logger.error(f"Image generation error for user {user_id}: {e}", exc_info=True)
-        await message.answer(
-            get_text(lang, "image_error"),
-            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
-        )
+    await generate_and_send_image(message, message.text, lang=lang, is_admin=is_admin)
