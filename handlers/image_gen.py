@@ -1,7 +1,9 @@
 import asyncio
 import logging
+import os
 import shutil
 import subprocess
+import tempfile
 import urllib.request
 import urllib.parse
 from io import BytesIO
@@ -136,27 +138,57 @@ async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int 
 
 
 def convert_gif_to_mp4(gif_bytes: bytes) -> bytes | None:
-    """Конвертує анімацію у справжнє MP4-відео через ffmpeg (якщо встановлено в системі)."""
+    """Конвертує анімацію у справжнє MP4-відео через системний ffmpeg або imageio-ffmpeg."""
     ffmpeg_bin = shutil.which("ffmpeg")
     if not ffmpeg_bin:
+        try:
+            import imageio_ffmpeg
+            ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            ffmpeg_bin = None
+
+    if not ffmpeg_bin:
         return None
+
+    in_path = None
+    out_path = None
     try:
+        with tempfile.NamedTemporaryFile(suffix=".gif", delete=False) as f_in:
+            f_in.write(gif_bytes)
+            in_path = f_in.name
+
+        out_path = in_path.replace(".gif", ".mp4")
+
         proc = subprocess.run(
             [
-                ffmpeg_bin, "-y", "-f", "gif", "-i", "pipe:0",
+                ffmpeg_bin, "-y", "-i", in_path,
                 "-movflags", "+faststart", "-pix_fmt", "yuv420p",
                 "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                "-f", "mp4", "pipe:1"
+                out_path
             ],
-            input=gif_bytes,
-            stdout=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            timeout=15,
+            timeout=20,
         )
-        if proc.returncode == 0 and len(proc.stdout) > 2000:
-            return proc.stdout
+
+        if proc.returncode == 0 and os.path.exists(out_path):
+            with open(out_path, "rb") as f_out:
+                mp4_data = f_out.read()
+            if len(mp4_data) > 1000:
+                return mp4_data
     except Exception as e:
-        logger.warning(f"ffmpeg conversion failed: {e}")
+        logger.warning(f"FFmpeg conversion to MP4 failed: {e}")
+    finally:
+        if in_path and os.path.exists(in_path):
+            try:
+                os.remove(in_path)
+            except Exception:
+                pass
+        if out_path and os.path.exists(out_path):
+            try:
+                os.remove(out_path)
+            except Exception:
+                pass
     return None
 
 
