@@ -143,6 +143,7 @@ TEXTS = {
         "video_generating": "🎬 **ШІ створює та анімує ваше відео...** Це може зайняти 15–30 секунд. Зачекайте, будь ласка!",
         "video_caption": "🎬 **AI Відео за запитом:**\n*{prompt}*",
         "video_error": "❌ Не вдалося створити відео. Спробуйте інший опис або повторіть спробу за мить.",
+        "rate_limit_cooldown": "⏳ **Безкоштовний сервер генерації зараз охолоджується** (ліміт: 1 генерація на 45 сек).\nБудь ласка, зачекайте 20–30 секунд і відправте запит ще раз! 🚀",
         "hd_image_prompt_request": (
             "🎨 **Генератор Ultra HD Фото (FLUX Pro • Без водяного знака)**\n\n"
             "Опишіть, що ви хочете зобразити (наприклад: *'портрет дівчини-кіборга з неоновим світлом, 8k'*, *'затишний будинок у засніжених горах'*, *'вінтажний спорткар біля океану'*):"
@@ -305,6 +306,7 @@ TEXTS = {
         "video_generating": "🎬 **AI is rendering and animating your video...** Please wait 15–30 seconds!",
         "video_caption": "🎬 **AI Video for prompt:**\n*{prompt}*",
         "video_error": "❌ Failed to generate video. Please try a different description or try again in a moment.",
+        "rate_limit_cooldown": "⏳ **Free generation server is cooling down** (limit: 1 generation every 45 sec).\nPlease wait 20–30 seconds and try again! 🚀",
         "hd_image_prompt_request": (
             "🎨 **Ultra HD Photo Generator (FLUX Pro • No Watermark)**\n\n"
             "Describe what you want to generate (e.g.: *'cyberpunk woman portrait with neon lighting, 8k'*, *'cozy cabin in a snowy forest'*, *'luxury supercar by the ocean'*):"
@@ -467,6 +469,7 @@ TEXTS = {
         "video_generating": "🎬 **ИИ создает и анимирует ваше видео...** Это может занять 15–30 секунд. Пожалуйста, подождите!",
         "video_caption": "🎬 **AI Видео по запросу:**\n*{prompt}*",
         "video_error": "❌ Не удалось создать видео. Попробуйте другое описание или повторите попытку через минуту.",
+        "rate_limit_cooldown": "⏳ **Бесплатный сервер генерации сейчас охлаждается** (лимит: 1 генерация в 45 сек).\nПожалуйста, подождите 20–30 секунд и отправьте запрос еще раз! 🚀",
         "hd_image_prompt_request": (
             "🎨 **Генератор Ultra HD Фото (FLUX Pro • Без водяного знака)**\n\n"
             "Опишите, что вы хотите изобразить (например: *'портрет киберпанк девушки с неоновым светом, 8k'*, *'уютный дом в заснеженном лесу'*, *'люксовый спорткар возле океана'*):"

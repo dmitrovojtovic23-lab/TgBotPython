@@ -134,69 +134,77 @@ async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int 
 
 
 async def fetch_video_or_animation_bytes(english_prompt: str) -> tuple[bytes, str]:
-    """Генерує відео або плавний анімований відеоряд високої чіткості без водяних знаків.
+    """Генерує відео або динамічний кінематографічний відеоряд високої чіткості без водяних знаків.
+    Працює на базі 1 надчіткого кадру FLUX + плавного ефекту руху камери (Ken Burns Motion),
+    що усуває ризик перевищення ліміту частоти запитів (1 запит на 45 сек).
     Повертає кортеж (дані, тип_медіа: 'video' або 'animation').
     """
     loop = asyncio.get_event_loop()
     encoded = urllib.parse.quote(english_prompt)
 
-    # 1. Спроба прямого Pollinations AI Video API
-    try:
-        def _fetch_video() -> bytes | None:
-            video_url = f"https://gen.pollinations.ai/video/{encoded}?model=google/veo-3.1-fast&duration=4"
-            headers = {"User-Agent": "Mozilla/5.0"}
-            if config.pollinations_api_key:
-                headers["Authorization"] = f"Bearer {config.pollinations_api_key}"
-            req = urllib.request.Request(video_url, headers=headers)
-            with urllib.request.urlopen(req, timeout=35) as resp:
-                data = resp.read()
-                # Перевіряємо чи це справді медіа (більше 20 КБ)
-                if len(data) > 20480:
-                    return data
-            return None
+    # 1. Якщо задано API-ключ, пробуємо прямий Pollinations Video API
+    if config.pollinations_api_key:
+        try:
+            def _fetch_video() -> bytes | None:
+                video_url = f"https://gen.pollinations.ai/video/{encoded}?model=google/veo-3.1-fast&duration=4"
+                headers = {
+                    "User-Agent": "Mozilla/5.0",
+                    "Authorization": f"Bearer {config.pollinations_api_key}"
+                }
+                req = urllib.request.Request(video_url, headers=headers)
+                with urllib.request.urlopen(req, timeout=35) as resp:
+                    data = resp.read()
+                    if len(data) > 20480:
+                        return data
+                return None
 
-        direct_video = await loop.run_in_executor(None, _fetch_video)
-        if direct_video:
-            return direct_video, "video"
-    except Exception as e:
-        logger.info(f"Direct video API unavailable, switching to multi-frame cinematic animation: {e}")
+            direct_video = await loop.run_in_executor(None, _fetch_video)
+            if direct_video:
+                return direct_video, "video"
+        except Exception as e:
+            logger.info(f"Direct video API unavailable, falling back to Ken Burns cinematic animation: {e}")
 
-    # 2. Кінематографічна анімація (Multi-keyframe motion sequence)
-    # Створюємо 3 динамічні кадри з різними ракурсами руху камери
-    frame_prompts = [
-        f"{english_prompt}, cinematic wide angle opening shot, dynamic motion",
-        f"{english_prompt}, action focus tracking shot, medium distance, continuous motion",
-        f"{english_prompt}, high detail dramatic cinematic close-up, motion blur"
-    ]
+    # 2. Кінематографічна динамічна анімація руху камери (Ken Burns Effect)
+    # Завантажуємо 1 кадр найвищої чіткості
+    raw = await fetch_image_bytes(english_prompt, width=1024, height=1074)
+    clean_bytes = remove_watermark(raw, crop_px=50)
 
-    async def _fetch_clean_frame(p: str, seed_offset: int) -> Image.Image:
-        raw = await fetch_image_bytes(f"{p} --seed {abs(hash(english_prompt)) % 9999 + seed_offset}", width=768, height=818)
-        clean = remove_watermark(raw, crop_px=50)
-        return Image.open(BytesIO(clean)).convert("RGB")
+    def _assemble_motion() -> bytes:
+        base_img = Image.open(BytesIO(clean_bytes)).convert("RGB")
+        w, h = base_img.size
+        num_frames = 8
+        frames = []
 
-    frames = await asyncio.gather(
-        _fetch_clean_frame(frame_prompts[0], 1),
-        _fetch_clean_frame(frame_prompts[1], 2),
-        _fetch_clean_frame(frame_prompts[2], 3),
-    )
+        for i in range(num_frames):
+            # Плавне наближення камери від 1.0 до 1.15
+            progress = i / (num_frames - 1)
+            zoom = 1.0 + (0.15 * progress)
+            cw = int(w / zoom)
+            ch = int(h / zoom)
 
-    def _assemble_animation() -> bytes:
+            # Плавний рух камери по діагоналі (динамічний ракурс)
+            dx = int((w - cw) * progress * 0.7)
+            dy = int((h - ch) * progress * 0.5)
+
+            cropped = base_img.crop((dx, dy, dx + cw, dy + ch))
+            resized = cropped.resize((640, 640), Image.Resampling.LANCZOS)
+            frames.append(resized)
+
+        # Безшовний циклічний хід (ping-pong sequence)
+        full_loop = frames + frames[-2:0:-1]
         out = BytesIO()
-        # Зберігаємо як циклічну анімацію високої плавності (Telegram відтворює як MP4 відео)
-        # Додаємо зворотний хід для безшовного циклу (ping-pong loop)
-        animation_sequence = [frames[0], frames[1], frames[2], frames[1]]
-        animation_sequence[0].save(
+        full_loop[0].save(
             out,
             format="GIF",
             save_all=True,
-            append_images=animation_sequence[1:],
-            duration=450,
+            append_images=full_loop[1:],
+            duration=120,
             loop=0,
             optimize=True,
         )
         return out.getvalue()
 
-    anim_bytes = await loop.run_in_executor(None, _assemble_animation)
+    anim_bytes = await loop.run_in_executor(None, _assemble_motion)
     return anim_bytes, "animation"
 
 
@@ -236,6 +244,20 @@ async def generate_and_send_image(
             parse_mode="Markdown",
         )
 
+    except urllib.error.HTTPError as e:
+        if e.code == 402:
+            logger.warning(f"Pollinations rate limit hit (402) for user {message.from_user.id}")
+            await message.answer(
+                get_text(lang, "rate_limit_cooldown"),
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+            return
+        logger.error(f"HTTPError in image generation: {e}", exc_info=True)
+        await message.answer(
+            get_text(lang, "image_error"),
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        )
     except Exception as e:
         logger.error(f"Image generation error for user {message.from_user.id}: {e}", exc_info=True)
         await message.answer(
@@ -281,6 +303,20 @@ async def generate_and_send_video(
                 parse_mode="Markdown",
             )
 
+    except urllib.error.HTTPError as e:
+        if e.code == 402:
+            logger.warning(f"Pollinations rate limit hit (402) in video gen for user {message.from_user.id}")
+            await message.answer(
+                get_text(lang, "rate_limit_cooldown"),
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+            return
+        logger.error(f"HTTPError in video generation: {e}", exc_info=True)
+        await message.answer(
+            get_text(lang, "video_error"),
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        )
     except Exception as e:
         logger.error(f"Video generation error for user {message.from_user.id}: {e}", exc_info=True)
         await message.answer(
