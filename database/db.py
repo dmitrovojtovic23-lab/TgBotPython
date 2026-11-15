@@ -184,7 +184,15 @@ async def get_admin_stats():
         async with db.execute(
             "SELECT user_id, username, created_at FROM users ORDER BY created_at DESC LIMIT 5"
         ) as cur:
-            recent_users = await cur.fetchall()
+            recent_rows = await cur.fetchall()
+            recent_users = [
+                {
+                    "user_id": r["user_id"],
+                    "username": r["username"],
+                    "created_at": r["created_at"],
+                }
+                for r in recent_rows
+            ]
 
         return {
             "total_users": total_users,

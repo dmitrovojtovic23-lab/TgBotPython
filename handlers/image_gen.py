@@ -12,7 +12,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
 from keyboards.reply import main_menu_keyboard, cancel_keyboard
-from keyboards.inline import payment_options_inline
+from keyboards.inline import payment_options_inline, media_studio_inline_keyboard
 from database.db import check_and_spend_limit, get_user_language
 from services.ai_service import execute_ai_with_failover
 from config.settings import config
@@ -21,35 +21,48 @@ from utils.i18n import get_text
 router = Router()
 logger = logging.getLogger(__name__)
 
-# Всі варіанти тексту кнопки для 3 мов
-IMAGE_BUTTON_TEXTS = ["🎨 Генерація фото", "🎨 Generate Image", "🎨 Генерация фото"]
+# Тексти кнопок для 3 мов
+MEDIA_STUDIO_BUTTONS = [
+    "🎬 AI Відео & HD Фото", "🎬 AI Video & HD Photo", "🎬 AI Видео & HD Фото",
+    "🎨 Генерація фото", "🎨 Generate Image", "🎨 Генерация фото"
+]
 CANCEL_WORDS = ["❌ Скасувати", "❌ Cancel", "❌ Отмена"]
 
 # Скільки пікселів зрізати знизу щоб прибрати водяний знак Pollinations
-WATERMARK_CROP_PX = 48
+WATERMARK_CROP_PX = 50
 
 
+class MediaStudioStates(StatesGroup):
+    waiting_for_video_prompt = State()
+    waiting_for_image_prompt = State()
+
+
+# Залишаємо для зворотної сумісності зі старими FSM-сесіями
 class ImageGenStates(StatesGroup):
     waiting_for_image_prompt = State()
 
 
-def remove_watermark(image_bytes: bytes) -> bytes:
-    """Обрізає нижній рядок зображення де Pollinations.ai ставить водяний знак."""
+def remove_watermark(image_bytes: bytes, crop_px: int = WATERMARK_CROP_PX) -> bytes:
+    """Обрізає нижній рядок зображення, де Pollinations.ai ставить водяний знак."""
     try:
         img = Image.open(BytesIO(image_bytes)).convert("RGB")
         w, h = img.size
-        # Зрізаємо WATERMARK_CROP_PX пікселів знизу
-        cropped = img.crop((0, 0, w, h - WATERMARK_CROP_PX))
+        cropped = img.crop((0, 0, w, h - crop_px))
         out = BytesIO()
-        cropped.save(out, format="JPEG", quality=95)
+        cropped.save(out, format="JPEG", quality=98, subsampling=0)
         return out.getvalue()
     except Exception as e:
         logger.warning(f"Watermark removal failed, sending original: {e}")
-        return image_bytes  # якщо PIL не спрацював — повертаємо оригінал
+        return image_bytes
 
 
-async def enhance_prompt_to_english(user_text: str) -> str:
-    """AI покращує запит користувача до англійського промпту для кращих результатів FLUX."""
+async def enhance_prompt_to_english(user_text: str, is_hd: bool = False) -> str:
+    """AI покращує запит користувача до високоякісного англійського промпту для FLUX."""
+    quality_modifiers = (
+        "ultra realistic, 8k resolution, highly detailed, photorealistic, cinematic lighting, masterpiece."
+        if is_hd else
+        "vivid, beautiful, detailed."
+    )
     try:
         result = await execute_ai_with_failover(
             [
@@ -57,50 +70,144 @@ async def enhance_prompt_to_english(user_text: str) -> str:
                     "role": "system",
                     "content": (
                         "Convert the user's description into a single concise English prompt "
-                        "for an AI image generator (Stable Diffusion / FLUX). "
-                        "Be descriptive, vivid, and artistic. "
+                        "for an AI image generator (FLUX / Stable Diffusion). "
+                        f"Add styling: {quality_modifiers} "
                         "Output ONLY the prompt text, nothing else. No quotes, no explanations."
                     ),
                 },
                 {"role": "user", "content": user_text},
             ],
             temperature=0.5,
-            max_tokens=120,
+            max_tokens=140,
         )
         return result.strip()
     except Exception as e:
         logger.warning(f"Prompt enhancement failed, using raw text: {e}")
-        return user_text  # fallback до оригіналу
+        return user_text
 
 
-async def fetch_image_bytes(english_prompt: str) -> bytes:
-    """Завантажує згенероване зображення з Pollinations.ai FLUX API.
-    Запитуємо 1024x1072 — після обрізки 48px знизу отримуємо 1024x1024 без знаку.
-    """
+async def enhance_video_prompt_to_english(user_text: str) -> str:
+    """AI формує кінематографічний промпт для генерації відео з описом руху камери."""
+    try:
+        result = await execute_ai_with_failover(
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an AI cinema director. Convert the user's idea into an English prompt "
+                        "for an AI video generator. Describe smooth camera motion, dynamic action, "
+                        "lighting and cinematic movement (e.g. slow motion, panning shot, 4k cinematic). "
+                        "Output ONLY the prompt text in English, max 35 words. No quotes or explanations."
+                    ),
+                },
+                {"role": "user", "content": user_text},
+            ],
+            temperature=0.6,
+            max_tokens=90,
+        )
+        return result.strip()
+    except Exception as e:
+        logger.warning(f"Video prompt enhancement failed: {e}")
+        return user_text
+
+
+async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int = 1074) -> bytes:
+    """Завантажує згенероване зображення з Pollinations.ai FLUX API з запасом висоти для обрізки знака."""
     encoded = urllib.parse.quote(english_prompt)
-    seed = abs(hash(english_prompt)) % 99999
+    seed = abs(hash(english_prompt)) % 999999
     url = (
         f"https://image.pollinations.ai/prompt/{encoded}"
-        f"?width=1024&height=1072&model=flux&nologo=true&nofeed=true&seed={seed}"
+        f"?width={width}&height={height}&model=flux&nologo=true&nofeed=true&seed={seed}"
     )
 
     loop = asyncio.get_event_loop()
 
     def _fetch() -> bytes:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        headers = {"User-Agent": "Mozilla/5.0"}
+        if config.pollinations_api_key:
+            headers["Authorization"] = f"Bearer {config.pollinations_api_key}"
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=90) as resp:
             return resp.read()
 
     return await loop.run_in_executor(None, _fetch)
 
 
+async def fetch_video_or_animation_bytes(english_prompt: str) -> tuple[bytes, str]:
+    """Генерує відео або плавний анімований відеоряд високої чіткості без водяних знаків.
+    Повертає кортеж (дані, тип_медіа: 'video' або 'animation').
+    """
+    loop = asyncio.get_event_loop()
+    encoded = urllib.parse.quote(english_prompt)
+
+    # 1. Спроба прямого Pollinations AI Video API
+    try:
+        def _fetch_video() -> bytes | None:
+            video_url = f"https://gen.pollinations.ai/video/{encoded}?model=google/veo-3.1-fast&duration=4"
+            headers = {"User-Agent": "Mozilla/5.0"}
+            if config.pollinations_api_key:
+                headers["Authorization"] = f"Bearer {config.pollinations_api_key}"
+            req = urllib.request.Request(video_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=35) as resp:
+                data = resp.read()
+                # Перевіряємо чи це справді медіа (більше 20 КБ)
+                if len(data) > 20480:
+                    return data
+            return None
+
+        direct_video = await loop.run_in_executor(None, _fetch_video)
+        if direct_video:
+            return direct_video, "video"
+    except Exception as e:
+        logger.info(f"Direct video API unavailable, switching to multi-frame cinematic animation: {e}")
+
+    # 2. Кінематографічна анімація (Multi-keyframe motion sequence)
+    # Створюємо 3 динамічні кадри з різними ракурсами руху камери
+    frame_prompts = [
+        f"{english_prompt}, cinematic wide angle opening shot, dynamic motion",
+        f"{english_prompt}, action focus tracking shot, medium distance, continuous motion",
+        f"{english_prompt}, high detail dramatic cinematic close-up, motion blur"
+    ]
+
+    async def _fetch_clean_frame(p: str, seed_offset: int) -> Image.Image:
+        raw = await fetch_image_bytes(f"{p} --seed {abs(hash(english_prompt)) % 9999 + seed_offset}", width=768, height=818)
+        clean = remove_watermark(raw, crop_px=50)
+        return Image.open(BytesIO(clean)).convert("RGB")
+
+    frames = await asyncio.gather(
+        _fetch_clean_frame(frame_prompts[0], 1),
+        _fetch_clean_frame(frame_prompts[1], 2),
+        _fetch_clean_frame(frame_prompts[2], 3),
+    )
+
+    def _assemble_animation() -> bytes:
+        out = BytesIO()
+        # Зберігаємо як циклічну анімацію високої плавності (Telegram відтворює як MP4 відео)
+        # Додаємо зворотний хід для безшовного циклу (ping-pong loop)
+        animation_sequence = [frames[0], frames[1], frames[2], frames[1]]
+        animation_sequence[0].save(
+            out,
+            format="GIF",
+            save_all=True,
+            append_images=animation_sequence[1:],
+            duration=450,
+            loop=0,
+            optimize=True,
+        )
+        return out.getvalue()
+
+    anim_bytes = await loop.run_in_executor(None, _assemble_animation)
+    return anim_bytes, "animation"
+
+
 async def generate_and_send_image(
     message: types.Message,
     prompt_text: str,
     lang: str = "uk",
-    is_admin: bool = False
+    is_admin: bool = False,
+    is_hd: bool = False,
 ):
-    """Генерує фото за описом через Pollinations FLUX та надсилає користувачу."""
+    """Генерує зображення FLUX без водяного знака та надсилає користувачу."""
     await message.answer(
         get_text(lang, "image_generating"),
         parse_mode="Markdown",
@@ -108,21 +215,18 @@ async def generate_and_send_image(
     await message.bot.send_chat_action(chat_id=message.chat.id, action="upload_photo")
 
     try:
-        # Крок 1: покращуємо промпт через ШІ
-        english_prompt = await enhance_prompt_to_english(prompt_text)
-        logger.info(
-            f"Image gen: user={message.from_user.id}, "
-            f"original='{prompt_text}', enhanced='{english_prompt}'"
-        )
+        # Покращуємо промпт
+        english_prompt = await enhance_prompt_to_english(prompt_text, is_hd=is_hd)
+        logger.info(f"Image gen: user={message.from_user.id}, prompt='{english_prompt}', HD={is_hd}")
 
-        # Крок 2: скачуємо зображення 1024×1072 (з запасом для обрізки)
-        raw_bytes = await fetch_image_bytes(english_prompt)
+        # Для Ultra HD використовуємо вищу роздільну здатність 1280x1330
+        w, h = (1280, 1330) if is_hd else (1024, 1074)
+        raw_bytes = await fetch_image_bytes(english_prompt, width=w, height=h)
 
-        # Крок 3: прибираємо водяний знак (PIL обрізає 48px знизу → 1024×1024)
-        image_bytes = remove_watermark(raw_bytes)
+        # Зрізаємо 50px знизу → ідеальний квадрат без водяних знаків
+        image_bytes = remove_watermark(raw_bytes, crop_px=50)
 
-        # Крок 4: відправляємо фото
-        photo = types.BufferedInputFile(image_bytes, filename="generated.jpg")
+        photo = types.BufferedInputFile(image_bytes, filename="ai_artwork.jpg")
         caption = get_text(lang, "image_caption", prompt=prompt_text[:200])
 
         await message.answer_photo(
@@ -140,10 +244,130 @@ async def generate_and_send_image(
         )
 
 
-@router.message(Command("image"))
-@router.message(Command("img"))
-@router.message(Command("draw"))
-async def cmd_draw_image(message: types.Message, command: CommandObject, state: FSMContext):
+async def generate_and_send_video(
+    message: types.Message,
+    prompt_text: str,
+    lang: str = "uk",
+    is_admin: bool = False,
+):
+    """Генерує AI-відео або анімацію за текстовим описом."""
+    await message.answer(
+        get_text(lang, "video_generating"),
+        parse_mode="Markdown",
+    )
+    await message.bot.send_chat_action(chat_id=message.chat.id, action="upload_video")
+
+    try:
+        english_prompt = await enhance_video_prompt_to_english(prompt_text)
+        logger.info(f"Video gen: user={message.from_user.id}, prompt='{english_prompt}'")
+
+        media_bytes, media_type = await fetch_video_or_animation_bytes(english_prompt)
+        caption = get_text(lang, "video_caption", prompt=prompt_text[:200])
+
+        if media_type == "video":
+            video_file = types.BufferedInputFile(media_bytes, filename="ai_video.mp4")
+            await message.answer_video(
+                video=video_file,
+                caption=caption,
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+        else:
+            anim_file = types.BufferedInputFile(media_bytes, filename="ai_animation.gif")
+            await message.answer_animation(
+                animation=anim_file,
+                caption=caption,
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+
+    except Exception as e:
+        logger.error(f"Video generation error for user {message.from_user.id}: {e}", exc_info=True)
+        await message.answer(
+            get_text(lang, "video_error"),
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        )
+
+
+# ==========================
+# ОБРОБНИКИ КОМАНД ТА КНОПОК
+# ==========================
+
+@router.message(F.text.in_(MEDIA_STUDIO_BUTTONS))
+async def cmd_media_studio_menu(message: types.Message, state: FSMContext):
+    """Головне меню Медіа Студії: вибір між Відео та Ultra HD Фото."""
+    await state.clear()
+    lang = await get_user_language(message.from_user.id)
+    await message.answer(
+        get_text(lang, "media_studio_text"),
+        reply_markup=media_studio_inline_keyboard(lang=lang),
+        parse_mode="Markdown",
+    )
+
+
+@router.callback_query(F.data == "media_mode_video")
+async def cb_media_mode_video(callback: types.CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+    lang = await get_user_language(user_id)
+
+    if not await check_and_spend_limit(user_id):
+        bot_info = await callback.bot.get_me()
+        ref_link = f"https://t.me/{bot_info.username}?start=ref_{user_id}"
+        await callback.message.answer(
+            get_text(
+                lang, "out_of_limits",
+                bonus=config.referral_bonus, ref_link=ref_link,
+                bank=config.payment_bank, card=config.payment_card,
+                recipient=config.payment_recipient, tariffs=config.payment_tariffs
+            ),
+            reply_markup=payment_options_inline(lang=lang),
+            parse_mode="Markdown",
+        )
+        await callback.answer()
+        return
+
+    await state.set_state(MediaStudioStates.waiting_for_video_prompt)
+    await callback.answer()
+    await callback.message.answer(
+        get_text(lang, "video_prompt_request"),
+        reply_markup=cancel_keyboard(lang=lang),
+        parse_mode="Markdown",
+    )
+
+
+@router.callback_query(F.data == "media_mode_photo")
+async def cb_media_mode_photo(callback: types.CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+    lang = await get_user_language(user_id)
+
+    if not await check_and_spend_limit(user_id):
+        bot_info = await callback.bot.get_me()
+        ref_link = f"https://t.me/{bot_info.username}?start=ref_{user_id}"
+        await callback.message.answer(
+            get_text(
+                lang, "out_of_limits",
+                bonus=config.referral_bonus, ref_link=ref_link,
+                bank=config.payment_bank, card=config.payment_card,
+                recipient=config.payment_recipient, tariffs=config.payment_tariffs
+            ),
+            reply_markup=payment_options_inline(lang=lang),
+            parse_mode="Markdown",
+        )
+        await callback.answer()
+        return
+
+    await state.set_state(MediaStudioStates.waiting_for_image_prompt)
+    await callback.answer()
+    await callback.message.answer(
+        get_text(lang, "hd_image_prompt_request"),
+        reply_markup=cancel_keyboard(lang=lang),
+        parse_mode="Markdown",
+    )
+
+
+@router.message(Command("video"))
+@router.message(Command("vid"))
+async def cmd_video_direct(message: types.Message, command: CommandObject, state: FSMContext):
     user_id = message.from_user.id
     lang = await get_user_language(user_id)
     is_admin = config.is_admin(user_id)
@@ -153,14 +377,10 @@ async def cmd_draw_image(message: types.Message, command: CommandObject, state: 
         ref_link = f"https://t.me/{bot_info.username}?start=ref_{user_id}"
         await message.answer(
             get_text(
-                lang,
-                "out_of_limits",
-                bonus=config.referral_bonus,
-                ref_link=ref_link,
-                bank=config.payment_bank,
-                card=config.payment_card,
-                recipient=config.payment_recipient,
-                tariffs=config.payment_tariffs,
+                lang, "out_of_limits",
+                bonus=config.referral_bonus, ref_link=ref_link,
+                bank=config.payment_bank, card=config.payment_card,
+                recipient=config.payment_recipient, tariffs=config.payment_tariffs
             ),
             reply_markup=payment_options_inline(lang=lang),
             parse_mode="Markdown",
@@ -168,58 +388,56 @@ async def cmd_draw_image(message: types.Message, command: CommandObject, state: 
         return
 
     if command.args and command.args.strip():
-        await generate_and_send_image(message, command.args.strip(), lang=lang, is_admin=is_admin)
+        await generate_and_send_video(message, command.args.strip(), lang=lang, is_admin=is_admin)
     else:
-        await state.set_state(ImageGenStates.waiting_for_image_prompt)
+        await state.set_state(MediaStudioStates.waiting_for_video_prompt)
         await message.answer(
-            get_text(lang, "image_prompt_request"),
+            get_text(lang, "video_prompt_request"),
             reply_markup=cancel_keyboard(lang=lang),
             parse_mode="Markdown",
         )
 
 
-@router.message(F.text.in_(IMAGE_BUTTON_TEXTS))
-async def start_image_gen(message: types.Message, state: FSMContext):
-    """Обробник натискання кнопки '🎨 Генерація фото'."""
+@router.message(Command("image"))
+@router.message(Command("img"))
+@router.message(Command("draw"))
+async def cmd_image_direct(message: types.Message, command: CommandObject, state: FSMContext):
     user_id = message.from_user.id
     lang = await get_user_language(user_id)
+    is_admin = config.is_admin(user_id)
 
-    # Перевіряємо ліміти (адміни пропускаються автоматично всередині функції)
     if not await check_and_spend_limit(user_id):
         bot_info = await message.bot.get_me()
         ref_link = f"https://t.me/{bot_info.username}?start=ref_{user_id}"
         await message.answer(
             get_text(
-                lang,
-                "out_of_limits",
-                bonus=config.referral_bonus,
-                ref_link=ref_link,
-                bank=config.payment_bank,
-                card=config.payment_card,
-                recipient=config.payment_recipient,
-                tariffs=config.payment_tariffs,
+                lang, "out_of_limits",
+                bonus=config.referral_bonus, ref_link=ref_link,
+                bank=config.payment_bank, card=config.payment_card,
+                recipient=config.payment_recipient, tariffs=config.payment_tariffs
             ),
             reply_markup=payment_options_inline(lang=lang),
             parse_mode="Markdown",
         )
         return
 
-    await state.set_state(ImageGenStates.waiting_for_image_prompt)
-    await message.answer(
-        get_text(lang, "image_prompt_request"),
-        reply_markup=cancel_keyboard(lang=lang),
-        parse_mode="Markdown",
-    )
+    if command.args and command.args.strip():
+        await generate_and_send_image(message, command.args.strip(), lang=lang, is_admin=is_admin, is_hd=True)
+    else:
+        await state.set_state(MediaStudioStates.waiting_for_image_prompt)
+        await message.answer(
+            get_text(lang, "hd_image_prompt_request"),
+            reply_markup=cancel_keyboard(lang=lang),
+            parse_mode="Markdown",
+        )
 
 
-@router.message(ImageGenStates.waiting_for_image_prompt, F.text)
-async def process_image_prompt(message: types.Message, state: FSMContext):
-    """Отримує опис від користувача і генерує зображення."""
+@router.message(MediaStudioStates.waiting_for_video_prompt, F.text)
+async def process_video_prompt(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     lang = await get_user_language(user_id)
     is_admin = config.is_admin(user_id)
 
-    # Скасування
     if message.text in CANCEL_WORDS:
         await state.clear()
         await message.answer(
@@ -229,4 +447,23 @@ async def process_image_prompt(message: types.Message, state: FSMContext):
         return
 
     await state.clear()
-    await generate_and_send_image(message, message.text, lang=lang, is_admin=is_admin)
+    await generate_and_send_video(message, message.text, lang=lang, is_admin=is_admin)
+
+
+@router.message(MediaStudioStates.waiting_for_image_prompt, F.text)
+@router.message(ImageGenStates.waiting_for_image_prompt, F.text)
+async def process_image_prompt(message: types.Message, state: FSMContext):
+    user_id = message.from_user.id
+    lang = await get_user_language(user_id)
+    is_admin = config.is_admin(user_id)
+
+    if message.text in CANCEL_WORDS:
+        await state.clear()
+        await message.answer(
+            get_text(lang, "action_cancelled"),
+            reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+        )
+        return
+
+    await state.clear()
+    await generate_and_send_image(message, message.text, lang=lang, is_admin=is_admin, is_hd=True)

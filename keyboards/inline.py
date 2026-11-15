@@ -84,3 +84,25 @@ def about_inline_keyboard(lang: str = "uk", bot_username: str = "") -> InlineKey
             ]
         ]
     )
+
+
+def media_studio_inline_keyboard(lang: str = "uk") -> InlineKeyboardMarkup:
+    """Інлайн-меню вибору: AI Відео або Ultra HD Фото."""
+    btn_video = {
+        "uk": "🎬 Згенерувати AI Відео",
+        "en": "🎬 Generate AI Video",
+        "ru": "🎬 Сгенерировать AI Видео"
+    }.get(lang, "🎬 Generate AI Video")
+
+    btn_photo = {
+        "uk": "🎨 Ultra HD Фото (Без водяного знака)",
+        "en": "🎨 Ultra HD Photo (No Watermark)",
+        "ru": "🎨 Ultra HD Фото (Без водяного знака)"
+    }.get(lang, "🎨 Ultra HD Photo (No Watermark)")
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=btn_video, callback_data="media_mode_video")],
+            [InlineKeyboardButton(text=btn_photo, callback_data="media_mode_photo")]
+        ]
+    )

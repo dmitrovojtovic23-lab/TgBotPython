@@ -45,7 +45,7 @@ async def cmd_admin_panel(message: types.Message):
 
     recent_text = ""
     for r in stats["recent_users"]:
-        raw_u = r["username"]  # sqlite3.Row не підтримує .get(), тільки []
+        raw_u = r.get("username") if hasattr(r, "get") else r["username"]
         uname = f"@{escape_md(raw_u)}" if raw_u else "без юзернейму"
         recent_text += f"• `{r['user_id']}` ({uname}) — {r['created_at'][:16]}\n"
 

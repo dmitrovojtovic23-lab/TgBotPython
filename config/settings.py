@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # Резервні моделі ШІ (Failover / Fallback):
     fallback_models: str = "qwen/qwen3.8-27b,openai/gpt-oss-20b"
 
+    # Опціональний ключ для відео/медіа (наприклад, Pollinations або інший провайдер):
+    pollinations_api_key: str = ""
+
     @property
     def resolved_db_path(self) -> str:
         p = Path(self.db_path)

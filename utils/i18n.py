@@ -8,7 +8,8 @@ TEXTS = {
     "uk": {
         "choose_lang": "👋 **Оберіть мову інтерфейсу:**\nPlease choose your language:\nПожалуйста, выберите язык:",
         "lang_selected": "✅ Мову встановлено: **🇺🇦 Українська**",
-        "btn_chat": "💬 AI Чат & Фото",
+        "btn_chat": "💬 AI Чат",
+        "btn_media": "🎬 AI Відео & HD Фото",
         "btn_code": "💻 AI Програміст / Код",
         "btn_image": "🎨 Генерація фото",
         "btn_radar": "🚩 Детектив листувань & Red Flags",
@@ -128,6 +129,24 @@ TEXTS = {
         "image_generating": "🎨 **Малюю зображення за допомогою моделі FLUX...** Зачекайте 5-15 секунд.",
         "image_caption": "✨ **Згенеровано за запитом:**\n*{prompt}*",
         "image_error": "Не вдалося створити фото. Спробуйте інший опис або повторіть за мить.",
+        "media_studio_text": (
+            "🎬 **AI Медіа Студія: Відео & Ultra HD Фото**\n\n"
+            "Тут ви можете створювати відеоролики та фотографії за допомогою сучасних нейромереж:\n\n"
+            "• 🎬 **AI Відео за описом:** динамічне відео або анімація за вашим текстовим промптом.\n"
+            "• 🎨 **Ultra HD Фото (FLUX Pro):** максимальна чіткість без водяних знаків та з деталізацією.\n\n"
+            "Оберіть дію нижче:"
+        ),
+        "video_prompt_request": (
+            "🎬 **Генератор AI Відео**\n\n"
+            "Опишіть сцену, рух або подію для вашого відео (наприклад: *'космічний корабель пролітає крізь туманність'*, *'неоновий автомобіль дрифтує під дощем у Токіо'*, *'вогняний фенікс злітає в небо'*):"
+        ),
+        "video_generating": "🎬 **ШІ створює та анімує ваше відео...** Це може зайняти 15–30 секунд. Зачекайте, будь ласка!",
+        "video_caption": "🎬 **AI Відео за запитом:**\n*{prompt}*",
+        "video_error": "❌ Не вдалося створити відео. Спробуйте інший опис або повторіть спробу за мить.",
+        "hd_image_prompt_request": (
+            "🎨 **Генератор Ultra HD Фото (FLUX Pro • Без водяного знака)**\n\n"
+            "Опишіть, що ви хочете зобразити (наприклад: *'портрет дівчини-кіборга з неоновим світлом, 8k'*, *'затишний будинок у засніжених горах'*, *'вінтажний спорткар біля океану'*):"
+        ),
         "about_text": (
             "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -151,7 +170,8 @@ TEXTS = {
     "en": {
         "choose_lang": "👋 **Please choose your interface language:**",
         "lang_selected": "✅ Language set to: **🇬🇧 English**",
-        "btn_chat": "💬 AI Chat & Photo",
+        "btn_chat": "💬 AI Chat",
+        "btn_media": "🎬 AI Video & HD Photo",
         "btn_code": "💻 AI Developer / Code",
         "btn_image": "🎨 Generate Image",
         "btn_radar": "🚩 Message Detective & Red Flags",
@@ -271,6 +291,24 @@ TEXTS = {
         "image_generating": "🎨 **Generating image with FLUX model...** Please wait 5-15 seconds.",
         "image_caption": "✨ **Generated for prompt:**\n*{prompt}*",
         "image_error": "Failed to generate image. Try a different description or try again in a moment.",
+        "media_studio_text": (
+            "🎬 **AI Media Studio: Video & Ultra HD Photo**\n\n"
+            "Create high-quality AI videos and photos using cutting-edge models:\n\n"
+            "• 🎬 **AI Video by Prompt:** Turn your text idea into dynamic motion video or animation.\n"
+            "• 🎨 **Ultra HD Photo (FLUX Pro):** Maximum resolution, crystal clear details, no watermarks.\n\n"
+            "Select what you want to create below:"
+        ),
+        "video_prompt_request": (
+            "🎬 **AI Video Generator**\n\n"
+            "Describe the scene, movement, or action for your video (e.g.: *'spaceship flying through a colorful nebula'*, *'neon car drifting in rain through Tokyo'*, *'fiery phoenix rising into the sky'*):"
+        ),
+        "video_generating": "🎬 **AI is rendering and animating your video...** Please wait 15–30 seconds!",
+        "video_caption": "🎬 **AI Video for prompt:**\n*{prompt}*",
+        "video_error": "❌ Failed to generate video. Please try a different description or try again in a moment.",
+        "hd_image_prompt_request": (
+            "🎨 **Ultra HD Photo Generator (FLUX Pro • No Watermark)**\n\n"
+            "Describe what you want to generate (e.g.: *'cyberpunk woman portrait with neon lighting, 8k'*, *'cozy cabin in a snowy forest'*, *'luxury supercar by the ocean'*):"
+        ),
         "about_text": (
             "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -294,7 +332,8 @@ TEXTS = {
     "ru": {
         "choose_lang": "👋 **Пожалуйста, выберите язык интерфейса:**",
         "lang_selected": "✅ Язык установлен: **🇷🇺 Русский**",
-        "btn_chat": "💬 AI Чат & Фото",
+        "btn_chat": "💬 AI Чат",
+        "btn_media": "🎬 AI Видео & HD Фото",
         "btn_code": "💻 AI Программист / Код",
         "btn_image": "🎨 Генерация фото",
         "btn_radar": "🚩 Детектив переписок & Red Flags",
@@ -414,6 +453,24 @@ TEXTS = {
         "image_generating": "🎨 **Создаю изображение с помощью модели FLUX...** Подождите 5-15 секунд.",
         "image_caption": "✨ **Создано по запросу:**\n*{prompt}*",
         "image_error": "Не удалось создать фото. Попробуйте другое описание или повторите через мгновение.",
+        "media_studio_text": (
+            "🎬 **AI Медиа Студия: Видео & Ultra HD Фото**\n\n"
+            "Создавайте видеоролики и фотографии с помощью современных нейросетей:\n\n"
+            "• 🎬 **AI Видео по описанию:** динамичное видео или анимация по вашему текстовому промпту.\n"
+            "• 🎨 **Ultra HD Фото (FLUX Pro):** максимальная четкость без водяных знаков с детализацией.\n\n"
+            "Выберите действие ниже:"
+        ),
+        "video_prompt_request": (
+            "🎬 **Генератор AI Видео**\n\n"
+            "Опишите сцену, движение или действие для вашего видео (например: *'космический корабль летит сквозь туманность'*, *'неоновое авто дрифтует под дождем по ночному Токио'*, *'огненный феникс взлетает в небо'*):"
+        ),
+        "video_generating": "🎬 **ИИ создает и анимирует ваше видео...** Это может занять 15–30 секунд. Пожалуйста, подождите!",
+        "video_caption": "🎬 **AI Видео по запросу:**\n*{prompt}*",
+        "video_error": "❌ Не удалось создать видео. Попробуйте другое описание или повторите попытку через минуту.",
+        "hd_image_prompt_request": (
+            "🎨 **Генератор Ultra HD Фото (FLUX Pro • Без водяного знака)**\n\n"
+            "Опишите, что вы хотите изобразить (например: *'портрет киберпанк девушки с неоновым светом, 8k'*, *'уютный дом в заснеженном лесу'*, *'люксовый спорткар возле океана'*):"
+        ),
         "about_text": (
             "⚡️ **AI Multi-Bot Studio v2.5 Pro** ⚡️\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"

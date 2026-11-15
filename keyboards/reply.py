@@ -7,28 +7,35 @@ def main_menu_keyboard(is_admin: bool = False, lang: str = "uk") -> ReplyKeyboar
     rows = [
         [
             KeyboardButton(text=get_text(lang, "btn_chat")),
-            KeyboardButton(text=get_text(lang, "btn_code"))
+            KeyboardButton(text=get_text(lang, "btn_media"))
         ],
         [
-            KeyboardButton(text=get_text(lang, "btn_radar")),
-            KeyboardButton(text=get_text(lang, "btn_viral"))
+            KeyboardButton(text=get_text(lang, "btn_code")),
+            KeyboardButton(text=get_text(lang, "btn_radar"))
         ],
         [
-            KeyboardButton(text=get_text(lang, "btn_lead_magnet")),
-            KeyboardButton(text=get_text(lang, "btn_referral"))
+            KeyboardButton(text=get_text(lang, "btn_viral")),
+            KeyboardButton(text=get_text(lang, "btn_lead_magnet"))
         ],
         [
-            KeyboardButton(text=get_text(lang, "btn_payment")),
-            KeyboardButton(text=get_text(lang, "btn_clear"))
+            KeyboardButton(text=get_text(lang, "btn_referral")),
+            KeyboardButton(text=get_text(lang, "btn_payment"))
         ],
         [
-            KeyboardButton(text=get_text(lang, "btn_lang")),
-            KeyboardButton(text=get_text(lang, "btn_about"))
+            KeyboardButton(text=get_text(lang, "btn_clear")),
+            KeyboardButton(text=get_text(lang, "btn_lang"))
         ]
     ]
 
     if is_admin:
-        rows.append([KeyboardButton(text=get_text(lang, "btn_admin"))])
+        rows.append([
+            KeyboardButton(text=get_text(lang, "btn_about")),
+            KeyboardButton(text=get_text(lang, "btn_admin"))
+        ])
+    else:
+        rows.append([
+            KeyboardButton(text=get_text(lang, "btn_about"))
+        ])
 
     return ReplyKeyboardMarkup(
         keyboard=rows,

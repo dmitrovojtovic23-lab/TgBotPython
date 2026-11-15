@@ -16,7 +16,7 @@ from keyboards.reply import main_menu_keyboard
 from keyboards.inline import payment_options_inline, language_inline_keyboard, about_inline_keyboard
 from utils.i18n import get_text
 from utils.telegram_helpers import send_ai_response
-from handlers.image_gen import generate_and_send_image
+from handlers.image_gen import generate_and_send_image, generate_and_send_video
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -156,6 +156,30 @@ async def cmd_about(message: types.Message):
     )
 
 
+def detect_video_request(text: str) -> tuple[bool, str]:
+    """Визначає, чи є текстовий запит проханням згенерувати відео, та витягує опис."""
+    t = text.strip()
+    low = t.lower()
+
+    triggers = [
+        # uk
+        "згенери мені відео", "згенери відео", "згенеруй відео", "зроби відео", "створи відео",
+        "відео про", "відео як", "відео з",
+        # en
+        "generate video", "make video", "create video", "video of", "video about",
+        # ru
+        "сгенерируй мне видео", "сгенерируй видео", "сделай видео", "создай видео",
+        "видео про", "видео как"
+    ]
+
+    for trig in triggers:
+        if low.startswith(trig):
+            prompt = t[len(trig):].strip(" :,.-")
+            return True, prompt if prompt else t
+
+    return False, t
+
+
 def detect_image_request(text: str) -> tuple[bool, str]:
     """Визначає, чи є текстовий запит проханням створити фото/малюнок, та витягує чистий опис."""
     t = text.strip()
@@ -182,7 +206,8 @@ def detect_image_request(text: str) -> tuple[bool, str]:
 
 
 @router.message(F.text.in_([
-    "💬 AI Чат & Фото", "💬 AI Chat & Photo", "💬 Запитати ШІ", "💬 Ask AI", "💬 Спросить ИИ"
+    "💬 AI Чат", "💬 AI Chat", "💬 AI Чат & Фото", "💬 AI Chat & Photo",
+    "💬 Запитати ШІ", "💬 Ask AI", "💬 Спросить ИИ"
 ]))
 async def cmd_ask_prompt(message: types.Message):
     lang = await get_user_language(message.from_user.id)
@@ -193,17 +218,20 @@ async def cmd_ask_prompt(message: types.Message):
 # Всі тексти кнопок меню — щоб catch-all не перехоплював їх
 _MENU_BUTTONS = [
     # uk
-    "💬 AI Чат & Фото", "💬 Запитати ШІ", "💻 AI Програміст / Код", "🎨 Генерація фото",
+    "💬 AI Чат", "💬 AI Чат & Фото", "💬 Запитати ШІ", "🎬 AI Відео & HD Фото",
+    "💻 AI Програміст / Код", "🎨 Генерація фото",
     "🚩 Детектив листувань & Red Flags", "🎬 Сценарій TikTok/Reels", "🎁 Лід-магніт / Гайд",
     "🚀 Партнерка & Ліміти", "💳 Поповнити / Донат", "🧹 Очистити діалог", "🌐 Змінити мову",
     "ℹ️ Допомога", "👨‍💻 Про бота", "👑 Адмін-панель", "❌ Скасувати",
     # en
-    "💬 AI Chat & Photo", "💬 Ask AI", "💻 AI Developer / Code", "🎨 Generate Image",
+    "💬 AI Chat", "💬 AI Chat & Photo", "💬 Ask AI", "🎬 AI Video & HD Photo",
+    "💻 AI Developer / Code", "🎨 Generate Image",
     "🚩 Message Detective & Red Flags", "🎬 TikTok/Reels Script", "🎁 Lead Magnet / Guide",
     "🚀 Referrals & Limits", "💳 Top Up / Donate", "🧹 Clear Chat", "🌐 Change Language",
     "ℹ️ Help", "👨‍💻 About Bot", "👑 Admin Panel", "❌ Cancel",
     # ru
-    "💬 AI Чат & Фото", "💬 Спросить ИИ", "💻 AI Программист / Код", "🎨 Генерация фото",
+    "💬 AI Чат", "💬 AI Чат & Фото", "💬 Спросить ИИ", "🎬 AI Видео & HD Фото",
+    "💻 AI Программист / Код", "🎨 Генерация фото",
     "🚩 Детектив переписок & Red Flags", "🎬 Сценарий TikTok/Reels", "🎁 Лид-магнит / Гайд",
     "🚀 Партнерка и Лимиты", "💳 Пополнить / Донат", "🧹 Очистить диалог", "🌐 Сменить язык",
     "ℹ️ Помощь", "👨‍💻 О боте", "👑 Админ-панель", "❌ Отмена",
@@ -211,7 +239,7 @@ _MENU_BUTTONS = [
 
 @router.message(F.text & ~F.text.startswith("/") & ~F.text.in_(_MENU_BUTTONS))
 async def handle_chat_message(message: types.Message):
-    """Обробник звичайних текстових запитів до ШІ (чат + автогенерація фото)."""
+    """Обробник звичайних текстових запитів до ШІ (чат + автогенерація фото та відео)."""
     user_id = message.from_user.id
     lang = await get_user_language(user_id)
 
@@ -241,10 +269,16 @@ async def handle_chat_message(message: types.Message):
 
     is_admin = config.is_admin(user_id)
 
+    # Автоматичне розпізнавання запиту на створення відео
+    is_vid, vid_prompt = detect_video_request(message.text)
+    if is_vid:
+        await generate_and_send_video(message, vid_prompt, lang=lang, is_admin=is_admin)
+        return
+
     # Автоматичне розпізнавання запиту на створення зображення (наприклад, "Намалюй кота")
     is_img, img_prompt = detect_image_request(message.text)
     if is_img:
-        await generate_and_send_image(message, img_prompt, lang=lang, is_admin=is_admin)
+        await generate_and_send_image(message, img_prompt, lang=lang, is_admin=is_admin, is_hd=True)
         return
 
     # Звичайний текстовий запит до ШІ з пам'яттю діалогу
