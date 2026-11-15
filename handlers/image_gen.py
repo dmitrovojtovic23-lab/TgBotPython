@@ -1,5 +1,7 @@
 import asyncio
 import logging
+import shutil
+import subprocess
 import urllib.request
 import urllib.parse
 from io import BytesIO
@@ -133,6 +135,31 @@ async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int 
     return await loop.run_in_executor(None, _fetch)
 
 
+def convert_gif_to_mp4(gif_bytes: bytes) -> bytes | None:
+    """Конвертує анімацію у справжнє MP4-відео через ffmpeg (якщо встановлено в системі)."""
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        return None
+    try:
+        proc = subprocess.run(
+            [
+                ffmpeg_bin, "-y", "-f", "gif", "-i", "pipe:0",
+                "-movflags", "+faststart", "-pix_fmt", "yuv420p",
+                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                "-f", "mp4", "pipe:1"
+            ],
+            input=gif_bytes,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        )
+        if proc.returncode == 0 and len(proc.stdout) > 2000:
+            return proc.stdout
+    except Exception as e:
+        logger.warning(f"ffmpeg conversion failed: {e}")
+    return None
+
+
 async def fetch_video_or_animation_bytes(english_prompt: str) -> tuple[bytes, str]:
     """Генерує відео або динамічний кінематографічний відеоряд високої чіткості без водяних знаків.
     Працює на базі 1 надчіткого кадру FLUX + плавного ефекту руху камери (Ken Burns Motion),
@@ -142,7 +169,7 @@ async def fetch_video_or_animation_bytes(english_prompt: str) -> tuple[bytes, st
     loop = asyncio.get_event_loop()
     encoded = urllib.parse.quote(english_prompt)
 
-    # 1. Якщо задано API-ключ, пробуємо прямий Pollinations Video API
+    # 1. Якщо задано API-ключ, пробуємо прямий Pollinations Video API (Google Veo)
     if config.pollinations_api_key:
         try:
             def _fetch_video() -> bytes | None:
@@ -205,6 +232,12 @@ async def fetch_video_or_animation_bytes(english_prompt: str) -> tuple[bytes, st
         return out.getvalue()
 
     anim_bytes = await loop.run_in_executor(None, _assemble_motion)
+
+    # Якщо встановлено ffmpeg, автоматично конвертуємо в MP4 відео
+    mp4_bytes = await loop.run_in_executor(None, convert_gif_to_mp4, anim_bytes)
+    if mp4_bytes:
+        return mp4_bytes, "video"
+
     return anim_bytes, "animation"
 
 
