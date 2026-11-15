@@ -115,26 +115,46 @@ async def enhance_video_prompt_to_english(user_text: str) -> str:
         return user_text
 
 
-async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int = 1074) -> bytes:
-    """Завантажує згенероване зображення з Pollinations.ai FLUX API з запасом висоти для обрізки знака."""
+async def fetch_image_bytes(english_prompt: str, width: int = 1024, height: int = 1074, retries: int = 3) -> bytes:
+    """Завантажує згенероване зображення з Pollinations.ai FLUX API з автоповтором при збоях 503/502."""
     encoded = urllib.parse.quote(english_prompt)
-    seed = abs(hash(english_prompt)) % 999999
-    url = (
-        f"https://image.pollinations.ai/prompt/{encoded}"
-        f"?width={width}&height={height}&model=flux&nologo=true&nofeed=true&seed={seed}"
-    )
-
     loop = asyncio.get_event_loop()
 
-    def _fetch() -> bytes:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        if config.pollinations_api_key:
-            headers["Authorization"] = f"Bearer {config.pollinations_api_key}"
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            return resp.read()
+    last_error = None
+    for attempt in range(1, retries + 1):
+        seed = (abs(hash(english_prompt)) + attempt * 12345) % 999999
+        url = (
+            f"https://image.pollinations.ai/prompt/{encoded}"
+            f"?width={width}&height={height}&model=flux&nologo=true&nofeed=true&seed={seed}"
+        )
 
-    return await loop.run_in_executor(None, _fetch)
+        def _fetch() -> bytes:
+            headers = {"User-Agent": "Mozilla/5.0"}
+            if config.pollinations_api_key:
+                headers["Authorization"] = f"Bearer {config.pollinations_api_key}"
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                return resp.read()
+
+        try:
+            return await loop.run_in_executor(None, _fetch)
+        except urllib.error.HTTPError as e:
+            last_error = e
+            if e.code in (500, 502, 503, 504) and attempt < retries:
+                logger.warning(f"Pollinations HTTP {e.code} on attempt {attempt}/{retries}. Retrying in {attempt * 2}s...")
+                await asyncio.sleep(attempt * 2)
+                continue
+            raise
+        except Exception as e:
+            last_error = e
+            if attempt < retries:
+                logger.warning(f"Fetch image error on attempt {attempt}/{retries}: {e}. Retrying in {attempt * 2}s...")
+                await asyncio.sleep(attempt * 2)
+                continue
+            raise
+
+    if last_error:
+        raise last_error
 
 
 def convert_gif_to_mp4(gif_bytes: bytes) -> bytes | None:
@@ -318,6 +338,14 @@ async def generate_and_send_image(
                 parse_mode="Markdown",
             )
             return
+        elif e.code in (500, 502, 503, 504):
+            logger.warning(f"Pollinations server busy ({e.code}) for user {message.from_user.id}")
+            await message.answer(
+                get_text(lang, "server_busy"),
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+            return
         logger.error(f"HTTPError in image generation: {e}", exc_info=True)
         await message.answer(
             get_text(lang, "image_error"),
@@ -373,6 +401,14 @@ async def generate_and_send_video(
             logger.warning(f"Pollinations rate limit hit (402) in video gen for user {message.from_user.id}")
             await message.answer(
                 get_text(lang, "rate_limit_cooldown"),
+                reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
+                parse_mode="Markdown",
+            )
+            return
+        elif e.code in (500, 502, 503, 504):
+            logger.warning(f"Pollinations server busy ({e.code}) in video gen for user {message.from_user.id}")
+            await message.answer(
+                get_text(lang, "server_busy"),
                 reply_markup=main_menu_keyboard(is_admin=is_admin, lang=lang),
                 parse_mode="Markdown",
             )
